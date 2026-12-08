@@ -128,6 +128,12 @@ DOMAIN-SUFFIX, uve.weibo.com, DIRECT
 # 只清空 items，不动 moreInfo.noMore（noMore=true 会被播放器当成“整个视频流到头了”，连帖子内的下一条也不播了）。
 ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/flow_video_list\? response-body-json-jq '(if (.items|type)=="array" then .items = [] else . end)'
 
+# === 视频详情页（tiny_stream_mid_detail）：去掉“大家都在搜”和相关热搜词、发评论那一行 ===
+# 1113 抓包确认：“大家都在搜 · XXX”在 .status.video_info.bottom_banner 里，相关热搜词在 .status.video_info.hot_search_words 里。
+# 发评论那一行：删 .status.comment_guide_placeholder、.status.bottom_bar_dyna，并把 .status.enable_comment_guide 置 false。
+# 2026-12-08 23:51 改回 Rewrite：Script 版（Weibo_video_detail_clean.js）在真机上不生效，Rewrite 版之前实测有效；同时把 Script 里做的去广告字段也并进这条 Rewrite，kelee 的脚本在这个接口上不跑也没关系。
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/tiny_stream_mid_detail\? response-body-json-jq '(if (.status.video_info|type)=="object" then .status.video_info |= del(.bottom_banner, .hot_search_words, .search_scheme, .forward_redpacket_info, .shopping, .float_info, .video_reward) else . end) | del(.status.comment_guide_placeholder, .status.bottom_bar_dyna, .status.promotion, .status.ad_state, .status.is_ad, .status.reward_exhibition_type, .status.reward_scheme, .status.reward_info) | (if (.status.enable_comment_guide|type)=="boolean" then .status.enable_comment_guide=false else . end) | (if (.status.ad_marked|type)=="boolean" then .status.ad_marked=false else . end)'
+
 # === 评论区(container_detail_comment)：本规则会取代同接口的脚本，所以脚本原来做的事都在这里自己做 ===
 # 删除：①广告和插进评论列表的"推荐"博文(type=trend / adType=广告或推荐) ②底部"相关评论 #话题#"推荐 ③顶部提示条(comment_header_tip，如"查看我的铁粉关系""博主已拉黑…")
 #       ④评论气泡 comment_bubble ⑤首评图标 hot_icon ⑥用户名旁徽章 user.icons(铁粉/金粉/钻粉/会员等)
@@ -195,11 +201,6 @@ http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|c
 http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail\?|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline) script-path=https://kelee.one/Resource/JavaScript/Weibo/Weibo_remove_ads.js, requires-body=true, tag=移除信息流广告
 
 http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\? script-path=https://kelee.one/Resource/JavaScript/Weibo/Weibo_remove_ads.js, requires-body=true, tag=移除微博详情页广告
-
-# 视频详情页去“大家都在搜”+热搜词+发评论行，同时保留去广告（本脚本一次性做两件事，kelee 的脚本在这个接口上不跑也没关系）。
-# 1113 抓包确认：“大家都在搜”在 .status.video_info.bottom_banner 里，热搜词在 .hot_search_words 里。
-# 脚本托管在你自己的 GitHub（MyRules 仓库），不用再导本地文件。
-http-response ^https:\/\/api\.weibo\.cn\/2\/video\/tiny_stream_mid_detail\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/Weibo_video_detail_clean.js, requires-body=true, tag=视频详情去都在搜
 
 http-response ^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\? script-path=https://kelee.one/Resource/JavaScript/Weibo/Weibo_remove_ads.js, requires-body=true, tag=移除视频流广告
 
