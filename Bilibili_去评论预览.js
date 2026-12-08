@@ -9,6 +9,13 @@
 //  SearchAll（搜索）：顶层 field 4（搜索结果项）里，field 37 下的 field 17
 //      是评论预览容器。删掉它，保留其他字段（视频标题、播放链接等都在别的字段里）。
 //
+//  最常访问（UpList）：
+//      DynAllReply 的 field 2 是 UpList（最常访问那一排头像）。
+//      因为本脚本跑在 kelee 的 ProtoBuf处理 之前，kelee 不再处理 DynAll，
+//      所以插件的 displayUpList 开关（show/hide/auto）由本脚本实现：
+//      hide 直接删 field 2；auto 检查有没有 Up 正在直播（field 15），
+//      没人直播就删 field 2；show 原样保留。
+//
 //  点赞动态 TODO：
 //      “我关注的人点赞了XX”这种动态还没找到可靠的识别方法。
 //      1110 抓包的 17 条动态里只有 card_type 2（视频）、7（里程碑/文字）、
@@ -260,14 +267,43 @@ function encodeFields(fields) {
   return out;
 }
 
+/* ================= UpList（最常访问）：DynAllReply 的 field 2 ================= */
+// 结构（1110 抓包确认）：
+//   DynAllReply field 2 = UpList，里面 field 2（repeated）是每个 Up 的信息。
+//   每个 Up 里 field 3 是名字，field 15 是直播状态文本（"直播中"），
+//   只有正在直播的 Up 才有 field 15，没直播的没有。
+//   1110 抓包共 44 个 Up，只有 永雏塔菲、明前奶绿 有 field 15（2人直播中）。
+// displayUpList 含义（跟插件原有的 displayUpList 开关一致）：
+//   "show"：一直显示；"hide"：一直隐藏；
+//   "auto"：列表里有人直播才显示，没人直播就隐藏。
+function upListHasLive(upListBytes) {
+  var ups = parseFields(upListBytes);
+  for (var i = 0; i < ups.length; i++) {
+    var u = ups[i];
+    if (u.field !== 2 || u.wt !== 2) continue;
+    var info = parseFields(u.value);
+    for (var j = 0; j < info.length; j++) {
+      if (info[j].field === 15 && info[j].wt === 2) return true;
+    }
+  }
+  return false;
+}
+
 /* ================= DynAll：去掉 type-12 评论预览模块 ================= */
-function transformDynAll(pb) {
+function transformDynAll(pb, displayUpList) {
   var top = parseFields(pb);
   var changed = false;
   var newTop = [];
   for (var i = 0; i < top.length; i++) {
     var f = top[i];
-    if (f.field === 1 && f.wt === 2) {
+    if (f.field === 2 && f.wt === 2) {
+      // UpList（最常访问）：按 displayUpList 处理。
+      // 注意：本脚本跑在 kelee 的 ProtoBuf处理 之前，kelee 不再处理 DynAll，
+      // 所以 displayUpList 的隐藏/自动逻辑必须在这里做，否则开关失效。
+      if (displayUpList === "hide") { changed = true; continue; }
+      if (displayUpList === "auto" && !upListHasLive(f.value)) { changed = true; continue; }
+      newTop.push(f);
+    } else if (f.field === 1 && f.wt === 2) {
       var dl = parseFields(f.value);
       var newDl = [];
       for (var j = 0; j < dl.length; j++) {
@@ -356,7 +392,7 @@ function transformSearchAll(pb) {
 }
 
 /* ================= gRPC 帧处理 ================= */
-function processGrpc(body, kind) {
+function processGrpc(body, kind, displayUpList) {
   var frames = [], pos = 0;
   while (pos + 5 <= body.length) {
     var flag = body[pos];
@@ -370,7 +406,7 @@ function processGrpc(body, kind) {
     } else {
       pb = payload;
     }
-    var newPb = (kind === "dynall") ? transformDynAll(pb) : transformSearchAll(pb);
+    var newPb = (kind === "dynall") ? transformDynAll(pb, displayUpList) : transformSearchAll(pb);
     // 输出为未压缩帧（flag=0），gRPC 客户端接受
     var frame = new Uint8Array(5 + newPb.length);
     frame[0] = 0;
@@ -393,9 +429,18 @@ function processGrpc(body, kind) {
     var isDynAll = url.indexOf("Dynamic/DynAll") !== -1;
     var isSearchAll = url.indexOf("Search/SearchAll") !== -1;
     if (!isDynAll && !isSearchAll) { $done({}); return; }
+    // displayUpList 由插件 Script 行传入：{"displayUpList": "show"|"hide"|"auto"}。
+    // 读不到或值不对时默认 "show"，不影响原有去评论预览。
+    var displayUpList = "show";
+    try {
+      if (typeof $argument === "string" && $argument) {
+        var args = JSON.parse($argument);
+        if (args && typeof args.displayUpList === "string") displayUpList = args.displayUpList;
+      }
+    } catch (e) {}
     var bytes = toUint8Array($response && $response.body);
     if (!bytes || bytes.length < 5) { $done({}); return; }
-    var out = processGrpc(bytes, isDynAll ? "dynall" : "searchall");
+    var out = processGrpc(bytes, isDynAll ? "dynall" : "searchall", displayUpList);
     $done({ body: out });
   } catch (e) {
     $done({}); // 任何错误都原样返回，不影响使用
