@@ -1,5 +1,5 @@
 #!name=哔哩哔哩去广告
-#!desc=原可莉制作，调整空降助手代码。新增：去掉关注动态和搜索结果里视频下方的评论预览（点赞动态暂未做，见脚本内说明）。修正版：去评论预览脚本已移到 ProtoBuf处理 之前，否则 Loon 只取第一个匹配的脚本、这条永远跑不到。2026-12-09：空降助手数据源 bsbsb.top 已停更，改指社区复活版 bsb.prts.cc。
+#!desc=原可莉制作，调整空降助手代码。新增：去掉关注动态和搜索结果里视频下方的评论预览（点赞动态暂未做，见脚本内说明）。修正版：去评论预览脚本已移到 ProtoBuf处理 之前，否则 Loon 只取第一个匹配的脚本、这条永远跑不到。2026-12-09：空降助手数据源 bsbsb.top 已停更，请求脚本已镜像到自己库并改指社区复活版 bsb.prts.cc。
 #!openUrl=https://apps.apple.com/app/id736536022
 #!author=kokoryh[https://github.com/kokoryh]
 #!tag=去广告
@@ -70,7 +70,7 @@ response if ${url} ~= /^https:\/\/grpc\.biliapi\.net\/bilibili\.app\.(view\.v1\.
 response if ${url} ~= /^https:\/\/grpc\.biliapi\.net\/bilibili\.app\.(interface\.v1\.(Teenagers\/ModeStatus|Search\/DefaultWords)|view\.v1\.View\/TFInfo|viewunite\.v1\.View\/(PlayPause|ViewEndPage))$/i then response.header.add("grpc-status", "0")
 
 [Script]
-request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_request_kokoryh.js", {${logLevel}}) with enable=${sponsorBlock}, tag="空降助手", timeout=10, requires_body=true, binary_body_mode=true
+request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$/i then script("https://raw.githubusercontent.com/hooped1112233/MyRules/main/Bilibili_SponsorBlock_bsb.js", {${logLevel}}) with enable=${sponsorBlock}, tag="空降助手", timeout=10, requires_body=true, binary_body_mode=true
 
 request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_request_kokoryh.js", {${purifyComment}, ${logLevel}}) with enable=${optimizeRequest}, tag="请求处理", timeout=10, requires_body=true, binary_body_mode=true
 
