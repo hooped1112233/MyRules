@@ -103,6 +103,11 @@ DOMAIN-SUFFIX, uve.weibo.com, DIRECT
 # === 首页直接进入"微博"(关注)并默认停在"最新微博"：删除"推荐"等多余顶部标签、去掉"全部关注" ===
 ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/groups\/allgroups\/v2 response-body-json-jq '.pageDatas |= map(select(.pageDataType != "homeHot" and .pageDataType != "homeExtend")) | .defaultPageId = "homeFeed" | (.pageDatas[] | select(.categories != null) | .categories[0].pageDatas) |= map(select(.title != "全部关注"))'
 
+# === 推荐页内容清空：推荐（热门/榜单/同城）接口内容置空 ===
+# 融合版没有按账号开关，且上面的 allgroups 规则已删掉所有号的推荐栏；这里再把推荐接口内容清空，
+# 即使从缓存或其他入口点进推荐，也看不到内容。只清 container_timeline_hot / unread_hot_timeline（推荐/热门），不动其他接口。
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/(container_timeline_hot|unread_hot_timeline)(\?|$) response-body-json-jq '.items = [] | del(.loadedInfo.topToast)'
+
 # === 发现页只保留搜索栏+微博热搜，其余(热点微博流/广告/推广模块)全部清空 ===
 ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\? response-body-json-jq 'walk(if type=="object" and (.items|type)=="array" then .items |= map(select((.type=="vertical") or ((.items|type)=="array") or ((.data.card_type? // null)|IN(17,235)))) else . end) | del(.channelInfo.channels[0].payload.loadedInfo.searchBarContent?, .channelInfo.channels[0].payload.loadedInfo.headerBack?)'
 

@@ -1,5 +1,5 @@
 #!name=微博去广告（带开关版）
-#!desc= 微博去广告（带开关版）。首页按账号进最新微博/关注/推荐，推荐默认热门，热门可按账号清空；发现页只留搜索栏与热搜，视频页清空，视频播完不自动播下一个，视频详情页去“大家都在搜”和热搜词、去发评论那一行，他人主页隐藏粉丝数，评论区精简，名字只留名字、点赞去红包图标，底部栏角标清零，去开屏广告，轻享版去广告。全部功能独立开关。需要 Loon 3.5.1 (978) 及以上。
+#!desc= 微博去广告（带开关版）。首页按账号进最新微博/关注/推荐，推荐默认热门，追星号推荐始终为空；发现页只留搜索栏与热搜，视频页清空，视频播完不自动播下一个，视频详情页去“大家都在搜”和热搜词、去发评论那一行，他人主页隐藏粉丝数，评论区精简，名字只留名字、点赞去红包图标，底部栏角标清零，去开屏广告，轻享版去广告。全部功能独立开关。需要 Loon 3.5.1 (978) 及以上。
 #!openUrl=https://apps.apple.com/app/id350962117
 #!author=RuCu6, zmqcherish, 奶思；开关版整理：Muse
 #!tag=去广告
@@ -165,6 +165,11 @@ response if ${sw_profile_comment} == true && ${url} ~= /^https?:\/\/m?api\.weibo
 response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(!\/)?video\/[a-z_0-9]+\?/ then response.json.jq(`walk(if type=="object" and (.user_ext|type)=="object" and (.user_ext.info|type)=="string" then .user_ext.info="" else . end)`)
 # 隐藏"关注"按钮(已启用，不想要就在下一行开头加 #；已排除红点/提醒接口 tab2_dot、remind_info，避免视频栏冒出数字)：把作者标记为已关注。副作用：该页无法点关注。想用就去掉下一行开头的 #
 response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(!\/)?video\/(?!tab2_dot|remind_info)[a-z_0-9]+\?/ then response.json.jq(`walk(if type=="object" and has("following") and has("followers_count") then .following=true else . end)`)
+
+# === 追星号推荐页内容清空（不随“追星默认最新微博”开关） ===
+# 追星号哪怕关掉“最新微博”开关、推荐栏回来，推荐（热门/榜单/同城）内容仍为空。
+# 只对追星号生效；用 response 阶段把 .items 清空（request 阶段回空字典会让微博认为刷新失败、保留旧缓存）。
+response if ${request.header['x-log-uid']} == "6816345284" && ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/(container_timeline_hot|unread_hot_timeline)(\?|$)/ then response.json.jq(`.items = [] | del(.loadedInfo.topToast)`)
 
 # === 2026-12-08 隐藏关注按钮 ===
 # 抓包确认：关注按钮有两处来源——(1) 每条微博 data.buttons 里 {"type":"follow","name":"加关注"}；
