@@ -1,18 +1,10 @@
 #!name=CCB去VPN检测弹窗
-#!desc=拦截建行手机银行设备指纹威胁上报，尝试去掉VPN检测弹窗；建行域名直连。仅供学习测试。
+#!desc=直接屏蔽建行设备指纹风控域名，尝试去掉VPN检测弹窗；建行域名直连。仅供学习测试。
 #!author=Muse
 #!homepage=https://github.com/hooped1112233/MyRules
-#!icon=https://raw.githubusercontent.com/hooped1112233/MyRules/main/CCB_RemoveVPNDetect.js
-#!version=1.0.0
+#!version=1.0.1
 
 [Rule]
+DOMAIN-SUFFIX,dvfp.ftss.ccb.com,REJECT
 DOMAIN-SUFFIX,ccb.com,DIRECT
 DOMAIN-SUFFIX,ftss.ccb.com,DIRECT
-
-[Script]
-# 拦截设备指纹威胁等级上报（PushAppThreatLevelInfo），阻止VPN检测结果上报服务端
-# 配置请求 GetAppConf / GetFewAppConf 正常放行，不影响建行正常使用
-http-request https://dvfp\.ftss\.ccb\.com/CCDSG/TransactionRoute_1 script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/CCB_RemoveVPNDetect.js, requires-body=true, timeout=10, tag=CCB去VPN检测
-
-[MitM]
-hostname = dvfp.ftss.ccb.com
