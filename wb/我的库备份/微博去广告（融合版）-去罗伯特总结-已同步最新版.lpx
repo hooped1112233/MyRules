@@ -1,0 +1,270 @@
+#!name=微博去广告
+#!desc= 可莉版本去广告融合版。首页只留关注/最新微博；发现页只留搜索栏和热搜；清空视频页；他人主页隐藏统计数据和底部栏，去掉"赞过的微博"和浏览时底部弹出的关注弹窗，缩略图不替换成大图，删除"动态""精选"标签页(含动态页里的关注引导)；视频页隐藏粉丝数和关注按钮；去相关评论话题推荐和评论区里带"推荐"的插入内容；屏蔽底部栏全部数字提醒和红点（角标，微博/视频/发现/消息/我，未读数接口清零、发现页红点轮询接口 reject-dict）；修正 [Rule] 顺序：uve.weibo.com DIRECT 移到子域名 REJECT 之后，避免遮住开屏预加载等广告域名
+#!openUrl=https://apps.apple.com/app/id350962117
+#!author=RuCu6, zmqcherish, 奶思
+#!tag=去广告
+#!system=
+#!system_version=
+#!loon_version=3.4.0(962)
+#!homepage=https://hub.kelee.one
+#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weibo.png
+#!date=2026-12-06
+
+[Rule]
+# === 第一份原有 ===
+DOMAIN, huodong.weibo.cn, REJECT
+DOMAIN-SUFFIX, biz.weibo.com, REJECT
+
+# === 第二份补充：收集用户信息，上传用户日志 ===
+URL-REGEX,"^https?:\/\/api\.weibo\.cn\/2\/(push\/active|client\/addlog_batch|ad\/preload)",REJECT-DROP
+URL-REGEX,"^https?:\/\/api-cloudim\.api\.weibo\.com\/v1\/log\/",REJECT-DROP
+
+# === 第二份补充：其他广告域名 ===
+DOMAIN-SUFFIX,fastimage.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,adimg.vue.weibo.com,REJECT
+DOMAIN-SUFFIX,zymo.mps.weibo.com,REJECT
+DOMAIN-SUFFIX,weibomingzi.com,REJECT
+DOMAIN-SUFFIX,sdkapp.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,promote.biz.weibo.cn,REJECT
+DOMAIN-SUFFIX,gw5.push.mcp.weibo.cn,REJECT
+DOMAIN-SUFFIX,gw6.push.mcp.weibo.cn,REJECT
+DOMAIN-SUFFIX,game.weibo.cn,REJECT
+DOMAIN-SUFFIX,adimg.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,game.weibo.com,REJECT
+DOMAIN-SUFFIX,ads.viber.com,REJECT
+DOMAIN-SUFFIX,ads-d.viber.com,REJECT
+DOMAIN-SUFFIX,ads.aws.viber.com,REJECT
+DOMAIN-SUFFIX,alitui.weibo.com,REJECT
+DOMAIN-SUFFIX,dp.im.weibo.cn,REJECT
+DOMAIN-SUFFIX,biz.weibo.com.cn,REJECT
+DOMAIN-SUFFIX,click.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com,REJECT
+DOMAIN-SUFFIX,wbapp.uve.weibo.com,REJECT
+DOMAIN-SUFFIX,widget.weibo.com,REJECT
+DOMAIN-SUFFIX,dsp.edm.weibo.cn,REJECT
+DOMAIN-SUFFIX,alitui.weibo.com.cn,REJECT
+DOMAIN-SUFFIX,tui.weibo.com,REJECT
+DOMAIN-SUFFIX,wax.weibo.com.cn,REJECT
+DOMAIN-SUFFIX,ad.weibo.com,REJECT
+
+# === 第二份补充：屏蔽信息收集 ===
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,bootpreload.uve.weibo.com,REJECT
+
+# 2026-12-06 修正顺序：原来这条 DIRECT 在 [Rule] 最前面，Loon 先匹配先命中，
+# 会把下面 bootpreload / sdkapp / wbapp / adimg / click / fastimage / datacollection 这些 uve 子域名的 REJECT 全遮住，
+# 开屏预加载实际走 DIRECT，不是 REJECT。现在把它移到所有 uve 子域名 REJECT 之后，
+# 只有没列出来的其他 uve 子域名才走 DIRECT
+DOMAIN-SUFFIX, uve.weibo.com, DIRECT
+
+[Rewrite]
+# === 第一份原有 Rewrite ===
+^https:\/\/api\.weibo\.cn\/2\/(?:ug\/checkin\/list|push\/daily|push\/info) reject-dict
+^https:\/\/api\.weibo\.cn\/2\/!\/live\/media_homelist\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/comments\/bullet_screens\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/photo\/info\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_positive|push_info) reject-dict
+^https:\/\/api\.weibo\.cn\/2\/vote\/get_vote_detail\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/!\/chaohua\/discovery\/home_bottom\/switch\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange) reject-dict
+^https:\/\/api\.weibo\.cn\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category) reject-dict
+^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_discover|finder_nav_polling)\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/hot\/hours_spotlight\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/video\/redpacket\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)\? reject-dict
+^https:\/\/api\.weibo\.cn\/2\/video\/tiny_video_info_show\? reject-dict
+^https:\/\/bootrealtime\.uve\.weibo\.com\/v[23]\/ad\/realtime reject-dict
+^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) reject-dict
+^https:\/\/card\.weibo\.com\/article\/m\/aj\/(?:reward|uvead) reject-dict
+^https:\/\/weibo\.com\/ttarticle\/x\/m\/aj\/(?:reward|uvead) reject-dict
+
+# === 第二份补充 Rewrite ===
+# 国际版趋势banner
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=trends& response-body-json-jq 'del(.data.banner)'
+# 信息流分组
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/cardlist\? response-body-json-jq 'del(.items[] | select(.category == "group"))'
+# 热门视频 | 热推荐
+^https?:\/\/api\.weibo\.c(n|om)\/\d\/(cardlist\?v_f=\d|ad\/weibointl\?) - reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?a=hot_search_users - reject-dict
+# 微博轻享版热搜词
+^https?:\/\/weibointl\.api\.weibo\.cn\/portal\.php\?a=get_searching_info - reject-dict
+# 私信中绿洲的擦边诱导推广
+^https?:\/\/weibointl\.api\.weibo\.c(n|om)\/portal\.php\?a=treehole&auth= - reject-dict
+# 屏蔽首页左上角每日弹窗tips（第二份版，兼容 api.weibo.cn 和 api.weibo.com）
+^https?:\/\/m?api\.weibo\.c(n|om)\/\d/push\/daily - reject-dict
+# 开屏广告
+^https?:\/\/bootpreload\.uve\.weibo\.com\/v\d\/ad\/preload - reject-dict
+# 超话底部频道
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/huati\/discovery_home_bottom_channels - reject-dict
+# 日志服务
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/logservice\/service\? - reject
+
+# === 首页直接进入"微博"(关注)并默认停在"最新微博"：删除"推荐"等多余顶部标签、去掉"全部关注" ===
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/groups\/allgroups\/v2 response-body-json-jq '.pageDatas |= map(select(.pageDataType != "homeHot" and .pageDataType != "homeExtend")) | .defaultPageId = "homeFeed" | (.pageDatas[] | select(.categories != null) | .categories[0].pageDatas) |= map(select(.title != "全部关注"))'
+
+# === 发现页只保留搜索栏+微博热搜，其余(热点微博流/广告/推广模块)全部清空 ===
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\? response-body-json-jq 'walk(if type=="object" and (.items|type)=="array" then .items |= map(select((.type=="vertical") or ((.items|type)=="array") or ((.data.card_type? // null)|IN(17,235)))) else . end) | del(.channelInfo.channels[0].payload.loadedInfo.searchBarContent?, .channelInfo.channels[0].payload.loadedInfo.headerBack?)'
+
+# === 视频标签页清空：拦截视频页的频道列表和视频流，点进"视频"看不到内容 ===
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/(home_channels|community_tab|tiny_stream_video_list|flow_stream|tab2_dot|remind_info)\? reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/video_mixtimeline\? reject-dict
+
+# === 个人主页：隐藏访问他人主页时的粉丝/关注/转评赞数据，并移除底部工具栏 ===
+# 抓包显示 header/footer 在 /2/profile/userinfo 的响应里（userProfile 结构）
+# 三项统计数据位于 .header.data.userDescribe；底部"助威/留言/通知/推荐/关注"位于顶层 .footer
+# 同时删除"动态""精选"标签页，进主页直接停在"微博"；动态页里的关注引导(followguide)随之不再加载
+# 注意：只匹配 userinfo，不要匹配 container_timeline —— 后者是微博列表(信息流)，由 weibo_main.js 去广告，匹配冲突会导致广告出现
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/profile\/userinfo\? response-body-json-jq 'del(.header.data.userDescribe, .footer) | if ((.channelInfo.channels?|type)=="array") and any(.channelInfo.channels[]; .theme.tabKey?=="weibo") then (.channelInfo.channels[] | select(.theme.tabKey?=="weibo") | .flowId) as $wb | .channelInfo.channels |= map(select((.theme.tabKey? != "dynamic") and (.theme.tabKey? != "profile"))) | if (.channelInfo.channelConfig.selectInfo.tabKey?=="dynamic") or (.channelInfo.channelConfig.selectInfo.tabKey?=="profile") then .channelInfo.channelConfig.selectInfo |= (.tabKey="weibo" | .flowId=$wb) else . end else . end'
+
+# === 视频页(从他人主页点开的视频)：隐藏名字旁的"xxxx粉丝" ===
+# 粉丝文字位于 video_info.user_ext.info；用递归写法，不依赖层级，覆盖 video/ 下所有接口（含推荐视频流）
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(!\/)?video\/[a-z_0-9]+\? response-body-json-jq 'walk(if type=="object" and (.user_ext|type)=="object" and (.user_ext.info|type)=="string" then .user_ext.info="" else . end)'
+# 隐藏"关注"按钮(已启用，不想要就在下一行开头加 #；已排除红点/提醒接口 tab2_dot、remind_info，避免视频栏冒出数字)：把作者标记为已关注。副作用：该页无法点关注。想用就去掉下一行开头的 #
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(!\/)?video\/(?!tab2_dot|remind_info)[a-z_0-9]+\? response-body-json-jq 'walk(if type=="object" and has("following") and has("followers_count") then .following=true else . end)'
+
+# === 视频播完不自动播下一个：把全屏视频流的列表清空 ===
+# flow_video_list 是全屏竖视频实际走的接口（1096/1109 抓包确认）：返回 items（“下一个”视频），当前播的那个不在列表里，帖子自己的多条视频在 tiny_stream_mid_detail 的 mix_media_ids 里。
+# 只清空 items，不动 moreInfo.noMore（noMore=true 会被播放器当成“整个视频流到头了”，连帖子内的下一条也不播了）。
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/flow_video_list\? response-body-json-jq '(if (.items|type)=="array" then .items = [] else . end)'
+
+# === 视频详情页（tiny_stream_mid_detail）：去掉“大家都在搜”和相关热搜词、发评论那一行 ===
+# 1113 抓包确认：“大家都在搜 · XXX”在 .status.video_info.bottom_banner 里，相关热搜词在 .status.video_info.hot_search_words 里。
+# 发评论那一行：删 .status.comment_guide_placeholder、.status.bottom_bar_dyna，并把 .status.enable_comment_guide 置 false。
+# 2026-12-08 23:51 改回 Rewrite：Script 版（Weibo_video_detail_clean.js）在真机上不生效，Rewrite 版之前实测有效；同时把 Script 里做的去广告字段也并进这条 Rewrite，kelee 的脚本在这个接口上不跑也没关系。
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/tiny_stream_mid_detail\? response-body-json-jq '(if (.status.video_info|type)=="object" then .status.video_info |= del(.bottom_banner, .hot_search_words, .search_scheme, .forward_redpacket_info, .shopping, .float_info, .video_reward) else . end) | del(.status.comment_guide_placeholder, .status.bottom_bar_dyna, .status.promotion, .status.ad_state, .status.is_ad, .status.reward_exhibition_type, .status.reward_scheme, .status.reward_info) | (if (.status.enable_comment_guide|type)=="boolean" then .status.enable_comment_guide=false else . end) | (if (.status.ad_marked|type)=="boolean" then .status.ad_marked=false else . end)'
+
+
+# === 评论区(container_detail_comment)：本规则会取代同接口的脚本，所以脚本原来做的事都在这里自己做 ===
+# 删除：①广告和插进评论列表的"推荐"博文(type=trend / adType=广告或推荐) ②底部"相关评论 #话题#"推荐 ③顶部提示条(comment_header_tip，如"查看我的铁粉关系""博主已拉黑…")
+#       ④评论气泡 comment_bubble ⑤首评图标 hot_icon ⑥用户名旁徽章 user.icons(铁粉/金粉/钻粉/会员等)
+#       ④⑤⑥ 对楼中楼(data.comments 里的回复及其 reply_comment)同样递归处理
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail_comment\? response-body-json-jq '.items |= (map(select(((.data.readtimetype? // "")=="ai_summary_entrance") | not)) | map(select(((.category=="group") and (any(.items[]?; ((.data.text? // "")|tostring|startswith("相关评论"))))) | not)) | map(select((.type=="comment" and ((.data.status? // null) != null)) | not)) | map(select((.type=="trend" and (((.data.adType? // "") | IN("广告","推荐")) or ((.data.blog.is_ad? // 0)==1))) | not)) | map(select(.type!="comment_header_tip")) | map(if .type=="comment" then walk(if type=="object" then (del(.comment_bubble, .hot_icon) | (if ((.user|type)=="object") then .user |= del(.icons) else . end)) else . end) else . end))'
+# 去掉会员橙色昵称：把评论及楼中楼里用户的会员等级字段清零（想保留橙色昵称就在下一行开头加 #）
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail_comment\? response-body-json-jq '.items |= map(if .type=="comment" then walk(if (type=="object" and ((.user|type)=="object")) then .user |= (.mbrank=0 | .mbtype=0 | .svip=0 | .vvip=0) else . end) else . end)'
+
+# === 楼中楼展开页(comments/build_comments)：去掉铁粉/金粉/钻粉/博主等徽章、气泡、首评图标、会员橙色昵称 ===
+# 本接口已从下方 weibo_main.js 的匹配中移除，脚本原有的评论区广告/推荐过滤在这里一并处理，避免两者冲突
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/comments\/build_comments\? response-body-json-jq '(if (.datas|type)=="array" then .datas |= map(select((.type!=6 and .type!=15 and ((.adType? // "") | IN("广告","相关内容","相关评论","推荐","热推") | not) and (((.data.mblogtypename? // "") | (contains("广告") or contains("热推"))) | not) and ((.data.promotion.type? // "") != "ad") and (((.data.content_auth_info.content_auth_title? // "") | contains("广告")) | not) and ((.data.ads_material_info.is_ads? // false) | not) and ((.data.is_ad? // 0) != 1) and ((.data.user.name? // "") | IN("超话社区","微博开新年","微博热搜","微博视频") | not)))) else . end) | walk(if type=="object" then (del(.comment_badge, .blogger_icons, .comment_bubble, .hot_icon) | (if ((.user|type)=="object") then .user |= (del(.icons) | .mbrank=0 | .mbtype=0 | .svip=0 | .vvip=0) else . end)) else . end)'
+
+# === 他人主页微博流(profile/container_timeline)：删除"她/他xx赞过的微博"、关闭底部"关注TA"弹窗(loadedInfo.follow_guide_info) ===
+# 本接口已从下方 weibo_main.js 的匹配中移除；脚本原来在这里做的去广告处理(不再做原图替换，避免缩略图加载大图)，一并在本条完成，避免冲突
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/profile\/container_timeline response-body-json-jq 'if (.items|type)=="array" then .items |= map(select((((.data.title.text? // "") | tostring | contains("赞过的微博")) | not) and (((.category=="group") and ((.trend_name? // "") | IN("super_topic_recommend_card","recommend_video_card"))) | not) and ((((.data // .status // {}) | (((.mblogtypename? // "") | (contains("广告") or contains("热推"))) or (.promotion.type? == "ad") or (((.content_auth_info.content_auth_title? // "") | contains("广告"))) or ((.ads_material_info.is_ads? // false) == true) or (.is_ad? == 1)))) | not)) | if (.data|type)=="object" then .data |= (del(.extend_info.shopwindow_cards?, .extend_info.ad_semantic_brand?, .semantic_brand_params, .common_struct)) else . end) else . end | del(.loadedInfo.follow_guide_info)'
+
+
+# === 底部栏数字提醒（角标）2026-12-06 新增 ===
+# 抓包 4.json 就是这个接口的返回：status=20、status_home=20，对应截图里微博栏的 20（抓包后新来 1 条变成 21）
+# 同一份返回里还有 video.video_reddot.count=17、ext.supertopic_unread=65、ext.addfriends=7 等，
+# 分别对应视频/发现/消息/我等栏的数字或红点，所以只清 status_home 一个不够，要整个接口清掉
+# 2026-12-06 改法：原来 reject-dict 不够。09:25 的新抓包 response_body.json 里 status_home=1，
+# 但截图 09:26 底部还是 32，而且 32 这个数字在整份返回里根本没有，说明 App 收到空字典 {} 时
+# 不会清掉已经显示的角标，只会留在原地、再靠推送/本地累加往上走
+# 所以改成显式清零：把顶层所有计数、ext 里所有计数、ext_new/video 里所有 .count 都写成 0，
+# 只保留 timeStamp 和 hot（时间戳，不影响角标），App 收到明确的 0 才会把角标清掉
+# 只影响角标，不影响消息列表本身（消息内容走 messageflow/dm 等别的接口）
+# 抓包文件里没有给 URL，按微博官方接口名覆盖两个可能路径：remind/unread_count 和 statuses/unread，
+# 以及 api/mapi/rm.api 三个域名；.json 后缀也覆盖
+# 冲突检查：本插件内没有其他 Rewrite/Script 匹配这两个接口（video/remind_info 是另一个接口，已有 reject-dict，不冲突；
+# weibo_main.js 只匹配 statuses/(unread_)?friends_timeline，不匹配 statuses/unread 本身）
+# 配置里其他微博插件目前都是禁用状态，只有这一个启用，也无冲突
+^https?:\/\/(?:m?api|rm\.api)\.weibo\.c(n|om)\/2\/(remind\/unread_count|statuses\/unread)(\.json)?(\?|$) response-body-json-jq 'with_entries(if .key=="timeStamp" or .key=="hot" then . else if .value|type=="number" then .value=0 else . end end) | .video |= walk(if type=="object" and has("count") then .count=0 else . end) | .ext |= with_entries(if .value|type=="number" then .value=0 else . end) | .ext_new |= walk(if type=="object" and has("count") then .count=0 else . end)'
+
+# === 发现页红点 2026-12-06 新增 ===
+# 发现栏红点不在 4.json 里，它走下面这几个单独的轮询/红点接口
+# 插件原来只写了 api.weibo.cn 域名（上面第 64-70 行），现在 App 也会走 mapi.weibo.com/cn，那几条就漏了
+# 所以按同样 reject-dict 做法，补 mapi 域名版；只拦轮询/红点接口，不拦 search/finder、container_discover 这些发现页内容接口
+# video/tab2_dot、remind_info 上面已经有 mapi 版 reject-dict，不用再加
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange) reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/chaohua\/discovery\/home_bottom\/switch\? reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(?:!\/)?(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange|hot\/hours_spotlight)\? reject-dict
+^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/wbox\/\w+\/(?:home_bottom_modal|interest_category) reject-dict
+
+[Script]
+# ===== 第一份原有 Script =====
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除首页推广
+
+# (已停用，改由上面的 Rewrite 统一处理首页顶部标签) http-response ^https:\/\/api\.weibo\.cn\/2\/groups\/allgroups\/v2\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除首页顶部标签
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除信息流广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除个人微博详情页广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除关注、取消关注弹窗
+
+# 个人主页广告（已注释：由第二份 weibo_main.js 处理，避免按钮样式异常）
+# http-response ^https:\/\/api\.weibo\.cn\/2\/profile\/(?:container_timeline|dealatt|me|statuses\/tab|userinfo) ...
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除超话搜索页广告
+
+# 评论区（第一份原有，保留互补）
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除评论区广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail\?|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除信息流广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除微博详情页广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除视频流广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除超话顶部标签
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除消息页列表广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除消息页提醒
+
+# (已停用，改由 Rewrite 统一处理发现页) http-response ^https:\/\/api\.weibo\.cn\/2\/search\/(?:container_timeline|finder)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除热门微博信息流广告
+
+http-response ^https:\/\/api\.weibo\.cn\/2\/searchall\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除发现页搜索结果广告
+
+http-response ^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除开屏广告 preload
+
+http-response ^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除开屏广告 sdkad
+
+http-response ^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, tag=移除开屏广告 wbapplua
+
+# ===== 第二份补充 Script =====
+# 微博移除发现页广告
+# (已停用，改由 Rewrite 统一处理发现页) http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博移除发现页广告
+
+# 微博热搜页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(page|flowpage)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博热搜页面广告
+
+# 微博话题页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/searchall\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博话题页面广告
+
+# 微博超话页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topicpage\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博超话页面广告
+
+# 微博超话tab页净化
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topic\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博超话tab页净化
+
+# 微博详情页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/extend\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博详情页面广告
+
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博详情页面广告
+
+# 微博评论区广告（第二份）
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/comments\/mix_comments\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博评论区广告
+
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/(container_detail_comment|container_detail_mix)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博评论区广告
+
+# 微博转发区广告（第二份）
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail_forward\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=60, tag=微博转发区广告
+
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/repost_timeline\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/wupvwnchel.js, requires-body=true, timeout=60, tag=微博转发区广告
+
+# 微博去广告以及去除各部分推广模块（第二份，含个人主页处理）
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(container_timeline|container_timeline_hot|unread_hot_timeline|extend|video_mixtimeline)|profile/me|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|(\!/)?live/media_homelist|container/get_item) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/wupvwnchel.js, requires-body=true, timeout=60, tag=微博去广告以及去除各部分推广模块
+
+http-response ^https?:\/\/(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/dgoi7x7l8f.js, requires-body=true, timeout=60, tag=微博去广告以及去除各部分推广模块
+
+# 自定义tab皮肤
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/client\/light_skin script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/k0calh4f6j.js, requires-body=true, timeout=60, tag=自定义tab皮肤
+
+# 非会员设置tab皮肤
+http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/littleskin\/preview script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/k0calh4f6j.js, requires-body=true, timeout=60, tag=非会员设置tab皮肤
+
+# 解锁微博会员APP图标
+http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/aj\/appicon\/list script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/4c1vxcbm03.js, requires-body=true, timeout=60, tag=解锁微博会员APP图标
+
+[MitM]
+hostname=*.weibo.cn, *.weibo.com, weibo.com
