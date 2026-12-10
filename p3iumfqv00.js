@@ -8,12 +8,14 @@ if (!$response) $done({});
 if (!$response.body) $done({});
 let body = $response.body;
 
-// 屏蔽用户列表：由 Loon 插件的 block_user_ids 输入框传入（argument 参数），格式 ^(uid1|uid2)$；
+// 屏蔽用户列表：由 Loon 插件的 block_user_ids 输入框传入（argument 参数），
+// 格式很简单：uid 之间用英文逗号或竖线隔开，例如 2330188681,1234567890；空格会被忽略。
 // 未传入或解析失败时，默认只拦 2330188681（L_E_M_O_NNNN）。
 let BLOCK_RE = null;
 try {
   const _arg = (typeof $argument !== "undefined" && $argument) ? String($argument) : "";
-  if (_arg) BLOCK_RE = new RegExp(_arg);
+  const _clean = _arg.replace(/,/g, "|").replace(/ /g, "|").replace(/\|+/g, "|").replace(/^\||\|$/g, "");
+  if (_clean) BLOCK_RE = new RegExp("^(" + _clean + ")$");
 } catch (e) { BLOCK_RE = null; }
 if (!BLOCK_RE) BLOCK_RE = /^(2330188681)$/;
 
