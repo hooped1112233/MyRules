@@ -1499,6 +1499,11 @@ if (url.includes("/interface/sdk/sdkad.php")) {
 
 // 判断信息流
 function isAd(data) {
+  // 屏蔽指定用户 L_E_M_O_NNNN（uid 2330188681）：用户不想在任何信息流里看到此人。
+  // 借 isAd 的过滤点一起删，首页/搜索等走这个脚本的接口都会生效。
+  if (data?.user?.idstr === "2330188681" || data?.user?.id === 2330188681) {
+    return true;
+  }
   if (data?.mblogtypename === "广告") {
     return true;
   }
