@@ -12,6 +12,23 @@
 #!date=2026-12-11 (fixed: 去重、去尾空格、删无效规则、去美团统计)
 #!support=约9392行
 #!proxy-select=REJECT
+# 淘宝/天猫直连（防跳验证）：淘宝走代理节点（谷歌云机房 IP）会被风控频繁弹验证，改走直连用真实网络 IP
+DOMAIN, acs.m.taobao.com, DIRECT
+DOMAIN, acs-m.taobao.com, DIRECT
+DOMAIN, guide-acs.m.taobao.com, DIRECT
+DOMAIN, m.taobao.com, DIRECT
+DOMAIN, www.taobao.com, DIRECT
+DOMAIN, acs.m.tmall.com, DIRECT
+DOMAIN, m.tmall.com, DIRECT
+DOMAIN, gw.alicdn.com, DIRECT
+DOMAIN, img.alicdn.com, DIRECT
+DOMAIN, heic.alicdn.com, DIRECT
+DOMAIN, fourier.taobao.com, DIRECT
+DOMAIN, amdc.m.taobao.com, DIRECT
+DOMAIN, amdc.alipay.com, DIRECT
+DOMAIN, atoken.m.taobao.com, DIRECT
+DOMAIN, evo.m.taobao.com, DIRECT
+
 #############################################
 # "REJECT"        策略返回 HTTP 状态码 404,不附带任何额外内容
 # "REJECT-200"    策略返回 HTTP 状态码 200,不附带任何额外内容

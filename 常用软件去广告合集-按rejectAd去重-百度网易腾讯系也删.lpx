@@ -64,24 +64,6 @@ vhuhgsjn_enable = switch,true,false,tag=掌上公交-脚本开关
 vihu_enable = switch,true,false,tag=知乎-脚本开关
 
 [Rule]
-# > 淘宝直连（防跳验证）
-# 淘宝走代理节点（谷歌云机房 IP）会被风控频繁弹验证，改走直连用真实网络 IP；去广告的 Rewrite/Script 仍走 MITM，不受影响
-DOMAIN, acs.m.taobao.com, DIRECT
-DOMAIN, acs-m.taobao.com, DIRECT
-DOMAIN, guide-acs.m.taobao.com, DIRECT
-DOMAIN, m.taobao.com, DIRECT
-DOMAIN, www.taobao.com, DIRECT
-DOMAIN, acs.m.tmall.com, DIRECT
-DOMAIN, m.tmall.com, DIRECT
-DOMAIN, gw.alicdn.com, DIRECT
-DOMAIN, img.alicdn.com, DIRECT
-DOMAIN, heic.alicdn.com, DIRECT
-DOMAIN, fourier.taobao.com, DIRECT
-DOMAIN, amdc.m.taobao.com, DIRECT
-DOMAIN, amdc.alipay.com, DIRECT
-DOMAIN, atoken.m.taobao.com, DIRECT
-DOMAIN, evo.m.taobao.com, DIRECT
-
 
 # 字节跳动广告
 AND, ((DOMAIN-KEYWORD, -ad-), (DOMAIN-SUFFIX, byteimg.com)), REJECT
