@@ -1,5 +1,5 @@
 #!name=哔哩哔哩去广告改进版
-#!desc=原可莉制作。空降助手已换成复活版，去视频下方评论预览、搜索词条行、评论区投票和大会员推广。
+#!desc=原可莉制作。空降助手已换成复活版，去视频下方评论预览。
 #!openUrl=https://apps.apple.com/app/id736536022
 #!author=kokoryh[https://github.com/kokoryh]
 #!tag=去广告
@@ -8,7 +8,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
-#!date=2026-12-12 09:08:00
+#!date=2026-12-12 09:11:00
 
 [Argument]
 displayUpList=select, "show", "hide", "auto", tag=[动态]中[最常访问]的显示方式, desc=auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
