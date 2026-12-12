@@ -9,15 +9,15 @@ if (!$response.body) $done({});
 let body = $response.body;
 
 // 屏蔽用户列表：由 Loon 插件的 block_user_ids 输入框传入（argument 参数），
-// 格式很简单：uid 之间用英文逗号或竖线隔开，例如 2330188681,1234567890；空格会被忽略。
-// 未传入或解析失败时，默认只拦 2330188681（L_E_M_O_NNNN）。
+// 格式很简单：uid 之间用英文逗号或竖线隔开，例如 1,2；空格会被忽略。
+// 未传入或解析失败时，默认不拦任何人。
 let BLOCK_RE = null;
 try {
   const _arg = (typeof $argument !== "undefined" && $argument) ? String($argument) : "";
   const _clean = _arg.replace(/,/g, "|").replace(/ /g, "|").replace(/\|+/g, "|").replace(/^\||\|$/g, "");
   if (_clean) BLOCK_RE = new RegExp("^(" + _clean + ")$");
 } catch (e) { BLOCK_RE = null; }
-if (!BLOCK_RE) BLOCK_RE = /^(2330188681)$/;
+if (!BLOCK_RE) BLOCK_RE = /^(__none__)$/;
 
 // 微博详情页菜单配置
 const itemMenusConfig = {
@@ -1510,7 +1510,7 @@ if (url.includes("/interface/sdk/sdkad.php")) {
 
 // 判断信息流
 function isAd(data) {
-  // 屏蔽指定用户：用输入框传来的 BLOCK_RE（默认只拦 2330188681）判断作者 id/idstr。
+  // 屏蔽指定用户：用输入框传来的 BLOCK_RE判断作者 id/idstr。
   // 借 isAd 的过滤点一起删，首页/搜索等走这个脚本的接口都会生效。
   if (data?.user?.idstr && BLOCK_RE.test(data.user.idstr)) {
     return true;
