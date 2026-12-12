@@ -8,7 +8,7 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
-#!date=2026-12-12 12:05:00
+#!date=2026-12-12 13:25:00
 
 [Argument]
 displayUpList=select, "show", "hide", "auto", tag=[动态]中[最常访问]的显示方式, desc=auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
@@ -77,6 +77,8 @@ request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bili
 # View 删类型 65 搜索模块，MainList 删顶层 field 23 与 field 28 里 type==6 的投票卡片；
 # v4 用手写 gzip 解压替换 $utils.ungzip（Loon 里疑似不可用），其余逻辑与可莉原版一致。
 
+# 精简版去搜索投票放前面，View/MainList 先走它；其他接口仍走后面的 ProtoBuf处理。
+response if ${url} ~= /^https:\\/\\/(grpc\\.biliapi\\.net|app\\.bilibili\\.com)\\/bilibili\\.(app\\.view(unite)?\\.v1\\.View\\/View|main\\.community\\.reply\\.v1\\.Reply\\/MainList)$/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@main/Bilibili_Lite_RemoveSearchVote.js", {${purifyComment}}) with tag="去搜索投票", timeout=10, requires_body=true, binary_body_mode=true
 response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.(show\.v1\.Popular\/Index|dynamic\.v2\.Dynamic\/DynAll|view(unite)?\.v1\.View\/(View|RelatesFeed|AIRelateAsync)|playurl\.v1\.PlayURL\/PlayView|playerunite\.v1\.Player\/PlayViewUnite)|polymer\.app\.search\.v1\.Search\/SearchAll|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@main/Bilibili_proto_response_merged_v4.js", {${displayUpList}, ${purifyComment}, ${sponsorBlock}, ${logLevel}}) with tag="ProtoBuf处理", requires_body=true, binary_body_mode=true
 
 response if ${url} ~= /^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\?/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_json_kokoryh.js") with tag="移除直播间广告", requires_body=true
