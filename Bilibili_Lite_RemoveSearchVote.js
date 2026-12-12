@@ -1,11 +1,15 @@
 /*
- * Bilibili 精简去除脚本（View 视频页 + MainList 评论区）
+ * Bilibili 精简去除脚本（View 视频页 + MainList 评论区 + SearchAll 搜索结果 + DynAll 关注动态）
  *  - 视频页（viewunite.v1.View/View）：删 简介 Tab 里的 type 18/29/37/55/63/65 模块
  *    （65 = 标题下方的搜索词条行，例如「金宰现 六恋一 kpop恋爱考古」），
  *    并清理相关推荐里的广告卡片、cm 广告、充电按钮、headline 标签
  *  - 评论区（reply.v1.Reply/MainList）：删投票（顶层 field 23 + field 28 里 type 3/5/6 卡片）、
  *    cm、mixedCards；purifyComment 开启时再删置顶商品/广告评论
- *  开关（插件参数）：hideSearchTags 去搜索词条行，hideVote 去评论区投票，purifyComment 去置顶广告评论；默认全开。
+ *  - 搜索结果（polymer.app.search.v1.Search/SearchAll）：删每个视频卡片下方的「热评」灰框
+ *    （视频卡 field 37 里的 field 17，type 6），hideFeedComment 控制
+ *  - 关注动态（dynamic.v2.Dynamic/DynAll）：删每条动态里 type 12（module_interaction）的热评模块，
+ *    hideFeedComment 控制
+ *  开关：hideSearchTags / hideVote / hideFeedComment / purifyComment，未传时默认开启。
  *  直接在 protobuf 字节层面处理，不依赖 protobuf-ts，体积小、耗时短，任何一步出错都原样放行。
  */
 function BitReader(data, pos) {
@@ -217,10 +221,11 @@ var td = new TextDecoder("utf-8");
 function str(u8) { try { return td.decode(u8); } catch (e) { return ""; } }
 
 // ---------- View（视频详情页）----------
-var DROP_MODULES = [18, 29, 37, 55, 63];   // 65(搜索词条行) 由开关 hideSearchTags 决定，见 main()
+var DROP_MODULES = [18, 29, 37, 55, 63];      // 广告/推广类，始终删除
+var SEARCH_TAG_MODULE = 65;                    // 标题下方搜索词条行，受 hideSearchTags 控制
+var CFG = { purify: true, hideSearchTags: true, hideVote: true, hideFeedComment: true };
 var DROP_RELATE = [4, 5, 6, 7, 11];
 
-var HIDE_SEARCH = true, HIDE_VOTE = true;
 function filterRelateCards(relates) {          // Relates 消息，card = field 1
   return rebuild(relates, function (f) {
     if (f.no !== 1 || f.wt !== 2) return undefined;
@@ -237,6 +242,7 @@ function filterModule(f) {                      // IntroductionTab.modules (fiel
   if (f.no !== 2 || f.wt !== 2) return undefined;
   var t = firstVarint(f.data, 1);
   if (DROP_MODULES.indexOf(t) >= 0) return null;
+  if (t === SEARCH_TAG_MODULE && CFG.hideSearchTags) return null;
   if (t === 3) {
     var nm = rebuild(f.data, function (g) {
       if (g.no !== 5 || g.wt !== 2) return undefined;
@@ -294,31 +300,66 @@ function isAdReply(data) {
 function handleMainList(msg, purify) {
   return rebuild(msg, function (f) {
     if (f.wt !== 2) return undefined;
-    if (f.no === 11 || f.no === 27) return null;                  // cm / mixedCards
-    if (f.no === 23) return HIDE_VOTE ? null : undefined;          // 投票对象
+    if (f.no === 11 || f.no === 27) return null;                   // cm / mixedCards
+    if (f.no === 23) return CFG.hideVote ? null : undefined;       // 投票对象
     if (f.no === 28) {                                             // subjectTopCards
       var t = firstVarint(f.data, 1);
-      return (t === 3 || t === 5 || (t === 6 && HIDE_VOTE)) ? null : undefined;
+      return (CFG.hideVote && (t === 3 || t === 5 || t === 6)) ? null : undefined;
     }
     if (f.no === 14 && purify) return isAdReply(f.data) ? null : undefined;
     return undefined;
   });
 }
 
+// ---------- SearchAll（搜索结果页）----------
+// SearchAllResponse.item(4) -> Item.av(37) -> field 17 = 视频卡片下方的热评灰框（type 6，含用户名 field 8 / 评论 field 9）
+function handleSearchAll(msg) {
+  return rebuild(msg, function (f) {
+    if (f.no !== 4 || f.wt !== 2) return undefined;
+    var item = rebuild(f.data, function (c) {
+      if (c.no !== 37 || c.wt !== 2) return undefined;
+      var card = rebuild(c.data, function (x) {
+        if (x.no !== 17 || x.wt !== 2) return undefined;
+        return (firstVarint(x.data, 1) === 6 || getLD(x.data, 9)) ? null : undefined;
+      });
+      return card === c.data ? undefined : ldField(37, card);
+    });
+    return item === f.data ? undefined : ldField(4, item);
+  });
+}
+
+// ---------- DynAll（关注页动态流）----------
+// DynAllReply.dynamic_list(1) -> DynamicList.list(1) -> DynamicItem.modules(3)，module type 12 = 热评（module_interaction）
+function handleDynAll(msg) {
+  return rebuild(msg, function (f) {
+    if (f.no !== 1 || f.wt !== 2) return undefined;
+    var list = rebuild(f.data, function (it) {
+      if (it.no !== 1 || it.wt !== 2) return undefined;
+      var item = rebuild(it.data, function (m) {
+        if (m.no !== 3 || m.wt !== 2) return undefined;
+        return firstVarint(m.data, 1) === 12 ? null : undefined;
+      });
+      return item === it.data ? undefined : ldField(1, item);
+    });
+    return list === f.data ? undefined : ldField(1, list);
+  });
+}
+
 // ---------- gRPC 帧 ----------
+function on(v) { return !(v === false || v === "false" || v === 0 || v === "0"); }
 function main() {
   var path = ($request.url || "").split("?")[0];
   var isView = /viewunite\.v1\.View\/View$/.test(path);
   var isML = /reply\.v1\.Reply\/MainList$/.test(path);
-  if (!isView && !isML) return $done({});
-  var arg = $argument;
-  if (typeof arg === "string") { try { arg = JSON.parse(arg); } catch (e) { arg = {}; } }
-  if (!arg || typeof arg !== "object") arg = {};
-  function on(k) { var v = arg[k]; return !(v === false || v === "false" || v === "#" || v === 0 || v === "0"); }
-  var purify = on("purifyComment");
-  HIDE_VOTE = on("hideVote");
-  HIDE_SEARCH = on("hideSearchTags");
-  if (HIDE_SEARCH && DROP_MODULES.indexOf(65) < 0) DROP_MODULES.push(65);
+  var isSearch = /polymer\.app\.search\.v1\.Search\/SearchAll$/.test(path);
+  var isDyn = /app\.dynamic\.v2\.Dynamic\/DynAll$/.test(path);
+  if (!isView && !isML && !isSearch && !isDyn) return $done({});
+  var arg = (typeof $argument === "object" && $argument) ? $argument : {};
+  CFG.purify = on(arg.purifyComment);
+  CFG.hideSearchTags = on(arg.hideSearchTags);
+  CFG.hideVote = on(arg.hideVote);
+  CFG.hideFeedComment = on(arg.hideFeedComment);
+  if ((isSearch || isDyn) && !CFG.hideFeedComment) return $done({});
   var body = $response.body;
   if (!(body instanceof Uint8Array) && $response.bodyBytes) body = $response.bodyBytes;
   if (!(body instanceof Uint8Array) || body.length < 5) return $done({});
@@ -326,11 +367,14 @@ function main() {
   var len = ((body[1] << 24) | (body[2] << 16) | (body[3] << 8) | body[4]) >>> 0;
   var payload = body.subarray(5, 5 + len);
   if (flag === 1) payload = gunzip(payload);
-  var out = isView ? handleView(payload) : handleMainList(payload, purify);
+  var name = isView ? "View" : isML ? "MainList" : isSearch ? "SearchAll" : "DynAll";
+  var out = isView ? handleView(payload) : isML ? handleMainList(payload, CFG.purify)
+          : isSearch ? handleSearchAll(payload) : handleDynAll(payload);
+  if (out === payload) { console.log("[BiliLite] " + name + " unchanged"); return $done({}); }
   var n = out.length, res = new Uint8Array(5 + n);
   res[0] = 0; res[1] = n >>> 24; res[2] = (n >>> 16) & 255; res[3] = (n >>> 8) & 255; res[4] = n & 255;
   res.set(out, 5);
-  console.log("[BiliLite] " + (isView ? "View" : "MainList") + " " + payload.length + " -> " + n + " (search=" + HIDE_SEARCH + ", vote=" + HIDE_VOTE + ", purify=" + purify + ")");
+  console.log("[BiliLite] " + name + " " + payload.length + " -> " + n);
   $done({ status: $response.status, headers: $response.headers, body: res });
 }
 try { main(); } catch (e) { console.log("[BiliLite] error: " + e + " (pass through)"); $done({}); }
