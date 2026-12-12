@@ -1,5 +1,5 @@
-#!name=哔哩哔哩去广告
-#!desc=原可莉制作，调整空降助手代码。新增：去掉关注动态和搜索结果里视频下方的评论预览（点赞动态暂未做，见脚本内说明）。修正版：去评论预览脚本已移到 ProtoBuf处理 之前，否则 Loon 只取第一个匹配的脚本、这条永远跑不到。2026-12-09：空降助手数据源 bsbsb.top 已停更，请求脚本已镜像到自己库并改指社区复活版 bsb.prts.cc。
+#!name=哔哩哔哩去广告（仓库JS版）
+#!desc=原可莉制作。空降助手已换成复活版，去视频下方搜索词条行、评论区投票、搜索结果页和关注页的视频热评（v7：新增热评开关）。
 #!openUrl=https://apps.apple.com/app/id736536022
 #!author=kokoryh[https://github.com/kokoryh]
 #!tag=去广告
@@ -8,14 +8,15 @@
 #!loon_version=3.5.1(998)
 #!homepage=https://hub.kelee.one
 #!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Bilibili.png
-#!date=2026-10-02 13:57:49
+#!date=2026-12-12 15:08:00
 
 [Argument]
 displayUpList=select, "show", "hide", "auto", tag=[动态]中[最常访问]的显示方式, desc=auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
 purifyComment=switch, true, false, tag=移除评论区置顶广告, desc=移除评论区置顶广告
-optimizeRequest=switch, true, false, tag=优化评论区加载异常, desc=尝试解决评论区加载异常的问题
+hideSearchTags=switch, true, false, tag=去视频下方搜索词条, desc=去掉视频简介下方的搜索词条行（如“金宰现 六恋一 kpop恋爱考古”）
+hideVote=switch, true, false, tag=去评论区投票, desc=去掉评论区顶部的投票卡片
+hideFeedComment=switch, true, false, tag=去搜索页和关注页热评, desc=去掉搜索结果和[动态]关注页里视频卡片下方的热门评论灰框
 sponsorBlock=switch, false, true, tag=空降助手, desc=用于跳过视频中的广告
-removePreviewComment=switch, true, false, tag=去掉视频下评论预览, desc=去掉关注动态和搜索结果里、视频下方还没进评论区就显示的评论预览
 logLevel=select, "off", "error", "warn", "info", "debug", tag=日志等级, desc=脚本的日志输出等级
 
 [Rule]
@@ -37,7 +38,7 @@ response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(show|event
 
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/list\?/i then response.body.mock("text", "{\"code\":0,\"message\":\"OK\",\"ttl\":1,\"data\":{\"max_time\":0,\"min_interval\":31536000,\"pull_interval\":31536000,\"keep_ids\":[],\"show\":[],\"list\":[{}],\"splash_request_id\":\"\"}}", 200)
 
-response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/i then response.json.jq_file("https://kelee.one/Resource/JQLang/Bilibili/tab_Bilibili_remove_ads.jq")
+response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/resource\/show\/tab\/v2\?/i then response.json.jq_file("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@main/tab_Bilibili_remove_ads.jq")
 
 response if ${url} ~= /^https:\/\/app\.bilibili\.com\/x\/v2\/feed\/index\?/i then response.json.jq("if .data.items then .data.items |= map(select((.banner_item == null) and (.ad_info == null) and (.card_goto == \"av\") and (.card_type | IN(\"small_cover_v2\", \"large_cover_single_v9\", \"large_cover_v1\")))) end")
 
@@ -72,23 +73,18 @@ response if ${url} ~= /^https:\/\/grpc\.biliapi\.net\/bilibili\.app\.(interface\
 [Script]
 request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.community\.service\.dm\.v1\.DM\/DmSegMobile$/i then script("https://raw.githubusercontent.com/hooped1112233/MyRules/main/Bilibili_SponsorBlock_bsb.js", {${logLevel}}) with enable=${sponsorBlock}, tag="空降助手", timeout=10, requires_body=true, binary_body_mode=true
 
-request if ${url} ~= /^https:\/\/(?:grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(?:app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_request_kokoryh.js", {${purifyComment}, ${logLevel}}) with enable=${optimizeRequest}, tag="请求处理", timeout=10, requires_body=true, binary_body_mode=true
-
-# 去评论预览：必须放在 ProtoBuf处理 之前。Loon 官方文档规定一个响应最多只选一个
-# Response Script，按配置顺序取第一个匹配的。原来这条放在 ProtoBuf处理 之后，
-# DynAll / SearchAll 会先被 kelee 的 ProtoBuf处理 匹配走，这条永远跑不到，
-# 所以之前本地版和远程版装上都没效果，不是脚本地址的问题。
-# 放到前面后，DynAll / SearchAll 走这个脚本（只删评论预览，其他原样保留），
-# 其他接口不受影响，仍走 kelee 的 ProtoBuf处理。代价：这两个接口不再经过
-# kelee 的处理，kelee 在这两个接口上做的去广告卡片会失效；实测抓包里这两个
-# 接口本来就没有广告卡片，如在关注页/搜索页看到广告卡片，告诉我再补。
-# 脚本托管在你自己的 GitHub（MyRules 仓库），不用再导本地文件。
-response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.dynamic\.v2\.Dynamic\/DynAll|polymer\.app\.search\.v1\.Search\/SearchAll)$/i then script("https://raw.githubusercontent.com/hooped1112233/MyRules/main/Bilibili_%E5%8E%BB%E8%AF%84%E8%AE%BA%E9%A2%84%E8%A7%88.js", {"displayUpList": "${displayUpList}"}) with enable=${removePreviewComment}, tag="去评论预览", timeout=10, requires_body=true, binary_body_mode=true
-
-response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.(show\.v1\.Popular\/Index|dynamic\.v2\.Dynamic\/DynAll|view(unite)?\.v1\.View\/(View|RelatesFeed|AIRelateAsync)|playurl\.v1\.PlayURL\/PlayView|playerunite\.v1\.Player\/PlayViewUnite)|polymer\.app\.search\.v1\.Search\/SearchAll|community\.service\.dm\.v1\.DM\/DmView|main\.community\.reply\.v1\.Reply\/MainList|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_proto_response_kokoryh.js", {${displayUpList}, ${purifyComment}, ${sponsorBlock}, ${logLevel}}) with tag="ProtoBuf处理", requires_body=true, binary_body_mode=true
 
 
-response if ${url} ~= /^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\?/i then script("https://kelee.one/Resource/JavaScript/Bilibili/Bilibili_json_kokoryh.js") with tag="移除直播间广告", requires_body=true
+response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.(show\.v1\.Popular\/Index|dynamic\.v2\.Dynamic\/DynAll|view\.v1\.View\/(View|RelatesFeed|AIRelateAsync)|viewunite\.v1\.View\/(RelatesFeed|AIRelateAsync)|playurl\.v1\.PlayURL\/PlayView|playerunite\.v1\.Player\/PlayViewUnite)|polymer\.app\.search\.v1\.Search\/SearchAll|community\.service\.dm\.v1\.DM\/DmView|pgc\.gateway\.player\.v2\.PlayURL\/PlayView)$/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@main/Bilibili_proto_response_merged_v4.js", {${displayUpList}, ${purifyComment}, ${sponsorBlock}, ${logLevel}}) with tag="ProtoBuf处理", requires_body=true, binary_body_mode=true, timeout=30
+
+# 搜索结果页（SearchAll）和关注页动态流（DynAll）的视频热评：放在 ProtoBuf处理 之后执行，先去广告再去热评。
+response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(polymer\.app\.search\.v1\.Search\/SearchAll|app\.dynamic\.v2\.Dynamic\/DynAll)$/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@556e684/Bilibili_Lite_RemoveSearchVote.js", {${hideFeedComment}, ${logLevel}}) with tag="去搜索页和关注页热评", requires_body=true, binary_body_mode=true, timeout=30
+
+# 视频页（viewunite View）和评论区（MainList）统一由精简脚本处理：保留原有去广告/去置顶广告，并按开关去搜索词条(type 65)和投票。
+# 已删除原「请求处理」请求脚本——它会自己取数据并按原版规则返回，绕过响应脚本，导致搜索词条和投票去不掉。
+response if ${url} ~= /^https:\/\/(grpc\.biliapi\.net|app\.bilibili\.com)\/bilibili\.(app\.viewunite\.v1\.View\/View|main\.community\.reply\.v1\.Reply\/MainList)$/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@556e684/Bilibili_Lite_RemoveSearchVote.js", {${hideSearchTags}, ${hideVote}, ${purifyComment}, ${logLevel}}) with tag="去搜索词条和投票", requires_body=true, binary_body_mode=true, timeout=30
+
+response if ${url} ~= /^https:\/\/api\.live\.bilibili\.com\/xlive\/(?:app-interface\/v2\/index\/feed|app-room\/v1\/index\/getInfoBy(?:Room|User))\?/i then script("https://cdn.jsdelivr.net/gh/hooped1112233/MyRules@main/Bilibili_json_kokoryh.js") with tag="移除直播间广告", requires_body=true
 
 [MitM]
 hostname=grpc.biliapi.net, app.bilibili.com, api.bilibili.com, api.live.bilibili.com, line3-h5-mobile-api.biligame.com, bsb.prts.cc
