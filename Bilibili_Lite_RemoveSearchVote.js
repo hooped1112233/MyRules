@@ -5,6 +5,7 @@
  *    并清理相关推荐里的广告卡片、cm 广告、充电按钮、headline 标签
  *  - 评论区（reply.v1.Reply/MainList）：删投票（顶层 field 23 + field 28 里 type 3/5/6 卡片）、
  *    cm、mixedCards；purifyComment 开启时再删置顶商品/广告评论
+ *  开关（插件参数）：hideSearchTags 去搜索词条行，hideVote 去评论区投票，purifyComment 去置顶广告评论；默认全开。
  *  直接在 protobuf 字节层面处理，不依赖 protobuf-ts，体积小、耗时短，任何一步出错都原样放行。
  */
 function BitReader(data, pos) {
@@ -216,9 +217,10 @@ var td = new TextDecoder("utf-8");
 function str(u8) { try { return td.decode(u8); } catch (e) { return ""; } }
 
 // ---------- View（视频详情页）----------
-var DROP_MODULES = [18, 29, 37, 55, 63, 65];
+var DROP_MODULES = [18, 29, 37, 55, 63];   // 65(搜索词条行) 由开关 hideSearchTags 决定，见 main()
 var DROP_RELATE = [4, 5, 6, 7, 11];
 
+var HIDE_SEARCH = true, HIDE_VOTE = true;
 function filterRelateCards(relates) {          // Relates 消息，card = field 1
   return rebuild(relates, function (f) {
     if (f.no !== 1 || f.wt !== 2) return undefined;
@@ -292,10 +294,11 @@ function isAdReply(data) {
 function handleMainList(msg, purify) {
   return rebuild(msg, function (f) {
     if (f.wt !== 2) return undefined;
-    if (f.no === 11 || f.no === 27 || f.no === 23) return null;   // cm / mixedCards / 投票对象
+    if (f.no === 11 || f.no === 27) return null;                  // cm / mixedCards
+    if (f.no === 23) return HIDE_VOTE ? null : undefined;          // 投票对象
     if (f.no === 28) {                                             // subjectTopCards
       var t = firstVarint(f.data, 1);
-      return (t === 3 || t === 5 || t === 6) ? null : undefined;
+      return (t === 3 || t === 5 || (t === 6 && HIDE_VOTE)) ? null : undefined;
     }
     if (f.no === 14 && purify) return isAdReply(f.data) ? null : undefined;
     return undefined;
@@ -308,8 +311,14 @@ function main() {
   var isView = /viewunite\.v1\.View\/View$/.test(path);
   var isML = /reply\.v1\.Reply\/MainList$/.test(path);
   if (!isView && !isML) return $done({});
-  var arg = (typeof $argument === "object" && $argument) ? $argument : {};
-  var purify = !(arg.purifyComment === false || arg.purifyComment === "false");
+  var arg = $argument;
+  if (typeof arg === "string") { try { arg = JSON.parse(arg); } catch (e) { arg = {}; } }
+  if (!arg || typeof arg !== "object") arg = {};
+  function on(k) { var v = arg[k]; return !(v === false || v === "false" || v === "#" || v === 0 || v === "0"); }
+  var purify = on("purifyComment");
+  HIDE_VOTE = on("hideVote");
+  HIDE_SEARCH = on("hideSearchTags");
+  if (HIDE_SEARCH && DROP_MODULES.indexOf(65) < 0) DROP_MODULES.push(65);
   var body = $response.body;
   if (!(body instanceof Uint8Array) && $response.bodyBytes) body = $response.bodyBytes;
   if (!(body instanceof Uint8Array) || body.length < 5) return $done({});
@@ -321,7 +330,7 @@ function main() {
   var n = out.length, res = new Uint8Array(5 + n);
   res[0] = 0; res[1] = n >>> 24; res[2] = (n >>> 16) & 255; res[3] = (n >>> 8) & 255; res[4] = n & 255;
   res.set(out, 5);
-  console.log("[BiliLite] " + (isView ? "View" : "MainList") + " " + payload.length + " -> " + n);
+  console.log("[BiliLite] " + (isView ? "View" : "MainList") + " " + payload.length + " -> " + n + " (search=" + HIDE_SEARCH + ", vote=" + HIDE_VOTE + ", purify=" + purify + ")");
   $done({ status: $response.status, headers: $response.headers, body: res });
 }
 try { main(); } catch (e) { console.log("[BiliLite] error: " + e + " (pass through)"); $done({}); }
