@@ -11,12 +11,12 @@
 #!date=2026-12-13
 
 [Argument]
-displayUpList=select, "show", "hide", "auto", tag=[动态]中[最常访问]的显示方式, desc=auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
+displayUpList=select, "hide", "show", "auto", tag=[动态]中[最常访问]的显示方式, desc=auto：仅当列表中存在直播状态时显示；show：始终显示；hide：始终隐藏。
 purifyComment=switch, true, false, tag=移除评论区置顶广告, desc=移除评论区置顶广告
 hideSearchTags=switch, true, false, tag=去视频下方搜索词条, desc=去掉视频简介下方的搜索词条行（如“金宰现 六恋一 kpop恋爱考古”）
 hideVote=switch, true, false, tag=去评论区投票, desc=去掉评论区顶部的投票卡片
 hideCommentPreview=switch, true, false, tag=去搜索页和关注页热评预览, desc=去掉搜索结果、关注动态里视频下方的“某某：评论内容”热评预览
-sponsorBlock=switch, false, true, tag=空降助手, desc=用于跳过视频中的广告
+sponsorBlock=switch, true, false, tag=空降助手, desc=用于跳过视频中的广告
 logLevel=select, "off", "error", "warn", "info", "debug", tag=日志等级, desc=脚本的日志输出等级
 
 [Rule]
