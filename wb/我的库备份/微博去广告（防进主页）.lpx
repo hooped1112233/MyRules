@@ -1,5 +1,5 @@
 #!name=微博去广告（防进主页）
-#!desc= 微博去广告（防进主页）。首页按账号进最新微博/关注/推荐，追星号推荐热门为空、榜单可见；发现页只留搜索栏与热搜，热搜简报卡片已去掉，追星号热点/热转为空；视频页清空不自动播；正文页去帖子下方广告空位；他人主页隐藏粉丝数、看完截断推荐；评论区精简、楼中楼去广告；屏蔽指定用户；去开屏广告；经常访问只留“我经常访问的人”；评论/转发区底部提示已去掉；分享页第一行联系人已去掉；评论/楼中楼/转发人的头像点不进去，评论里 @ 的人也点不进去（名字还在，@ 不再是蓝色链接）。全部功能独立开关。
+#!desc= 微博去广告（防进主页）。首页按账号进最新微博/关注/推荐，追星号推荐热门为空、榜单可见；发现页只留搜索栏与热搜，简报卡片、信息流/热搜/搜索栏/频道入口广告、顶部皮肤、问智搜已去掉，追星号热点/热转为空；视频页清空不自动播；正文页去帖子下方广告空位；他人主页隐藏粉丝数、看完截断推荐；评论区精简、楼中楼去广告；屏蔽指定用户；去开屏广告；经常访问只留“我经常访问的人”；评论/转发区底部提示已去掉；分享页第一行联系人已去掉；评论/楼中楼/转发人的头像点不进去，评论里 @ 的人也点不进去（名字还在，@ 不再是蓝色链接）。全部功能独立开关。
 #!openUrl=https://apps.apple.com/app/id350962117
 #!author=RuCu6, zmqcherish, 奶思；开关版整理：Muse
 #!tag=去广告
@@ -147,8 +147,19 @@ response if ${sw_home_follow_pure} == true && ${request.header['x-log-uid']} != 
 # === 发现页去广告（所有账号）：只去掉广告/推广组件，信息流本身保留 ===
 # 去掉顶部横幅轮播 finder_window（card_type 118，里面是付费广告和微博智搜推广）、
 # data.ad_marked=true 的推广微博、itemid 里带 adid= 的广告位。
+# 注意：发现页信息流广告 ad_marked 可能是 false（抓包 1215 热点流第 4 条游戏广告就是），
+# 要靠 is_ad==1 / mblogtypename==广告 / ad_state==1 / promotion 对象这几个标记才认得出来，和首页信息流同一套。
+# 热搜付费词在 header 的 data.group 里（抓包 1215 里 vivo S70、白银之城全球公测两条），
+# 标记是 promotion 对象 + itemid 里带 ads_hotword（itemid 里是 adid: 冒号写法，adid= 那条认不出来），clean 里单独过滤 group。
+# 发现页顶部广告皮肤（抓包 1216 热搜下面那条 vivo S70 紫色横幅）在 payload.loadedInfo.headerBack.channelStyleMap 里，
+# backgroundLottie/backgroundImg 指向 simg.s.weibo.com/ads/ 的广告素材，删掉 channelStyleMap 回落到 headerBack.default 普通样式，
+# 同时 is_bigDay 置 0；搜索栏轮播词 searchBarContent 里的广告词（promotion 对象/ext 带 adid:）一并过滤。
+# 热搜下面那排圆圈（vivo/S70/新/品/发/布）本体是 header 里 card_type 19 的 finder_channel 卡被大日子广告接管：
+# 6 个格子全跳广告话题、pic 在 ads/bigday-import、style 背景带 bigday，认到这几个标记就整卡删（正常频道入口不带 bigday，不误删）；
+# header.params 的 square_bigday_enable/square_new_bigday_enable 一并关掉。问智搜按钮是 picCard（背景 finder_ai_title、hotPoints 跳微博智搜），
+# 删 hotPoints/iconUrl 和背景图，热搜标题若受影响再恢复背景只删点击。moreChannels 里是正常频道入口，图标虽在 ads 目录但不是广告，不动。
 # 下面那条按账号清空发现页热点的规则只对追星号（6816345284）生效，其他账号走到这里就停了，能看到正常信息流，只是不带广告。
-response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\?/ then response.json.jq(`def clean: if type=="object" then (if (.items|type)=="array" then .items |= map(select(((.data.card_type? // null) != 118) and ((.data.ad_marked? // false) == false) and ((.itemid? // "") | test("adid=") | not)) | clean) else . end) | (if (.payload|type)=="object" then .payload |= clean else . end) | (if (.channelInfo|type)=="object" then .channelInfo |= clean else . end) | (if (.channels|type)=="array" then .channels |= map(clean) else . end) | (if (.header|type)=="object" then .header |= clean else . end) | (if (.data|type)=="object" and (.data.items|type)=="array" then .data |= clean else . end) elif type=="array" then map(clean) else . end; clean`)
+response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/(finder|container_timeline|container_discover)\?/ then response.json.jq(`def clean: if type=="object" then (if (.items|type)=="array" then .items |= map(select(((.data.card_type? // null) != 118) and (((.data.card_type? // null) != 19) or ((((.style.background.imgUrl? // "") | test("bigday")) or ((.data.group? // []) | any((.pic? // "") | test("bigday")))) | not)) and ((.data.ad_marked? // false) == false) and ((.data.is_ad? // 0) != 1) and ((.data.mblogtypename? // "") != "广告") and ((.data.ad_state? // 0) != 1) and ((.data.promotion? | type) != "object") and ((.itemid? // "") | test("adid=") | not)) | clean) else . end) | (if (.group|type)=="array" then .group |= map(select(((.promotion?|type)!="object") and (((.itemid? // "") | test("ads_hotword")) | not))) else . end) | (if (.params|type)=="object" then .params |= ((if has("square_bigday_enable") then .square_bigday_enable = false else . end) | (if has("square_new_bigday_enable") then .square_new_bigday_enable = 0 else . end)) else . end) | (if (.picCard|type)=="object" and (((.style.background.imgUrl? // "") | test("finder_ai_title")) or (((.picCard.hotPoints? // []) | tojson) | test("zhisou"))) then (del(.picCard.hotPoints, .picCard.iconUrl) | del(.style.background.imgUrl)) else . end) | (if (.loadedInfo|type)=="object" then .loadedInfo |= (del(.headerBack.channelStyleMap) | (if (.searchBarContent|type)=="array" then .searchBarContent |= map(select(((.promotion?|type)!="object") and (((.ext? // "") | test("adid:")) | not))) else . end) | (if has("is_bigDay") then .is_bigDay = 0 else . end)) else . end) | (if (.payload|type)=="object" then .payload |= clean else . end) | (if (.channelInfo|type)=="object" then .channelInfo |= clean else . end) | (if (.channels|type)=="array" then .channels |= map(clean) else . end) | (if (.header|type)=="object" then .header |= clean else . end) | (if (.data|type)=="object" and ((.data.items|type)=="array" or (.data.group|type)=="array") then .data |= clean else . end) elif type=="array" then map(clean) else . end; clean`)
 response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/search\/finder\?/ then response.json.jq(`if (.channelInfo.channels|type)=="array" then .channelInfo.channels |= map(select(.title | IN("热点","热转"))) else . end`)
 
 # 发现页“热搜简报”卡片（itemid=hot_search_briefing）是底栏发现数字角标的来源之一
