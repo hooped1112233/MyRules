@@ -1,0 +1,11 @@
+#!name=B站直连
+#!desc=B站图片、视频、接口域名按域名直连，避免掉到默认策略导致首页和动态图片加载不出来。空降助手 bsb 仍走代理，不受影响。
+#!author=Muse
+#!tag=直连
+#!date=2026-12-14
+
+[Rule]
+DOMAIN-SUFFIX, hdslb.com, DIRECT
+DOMAIN-SUFFIX, bilivideo.com, DIRECT
+DOMAIN-SUFFIX, bilibili.com, DIRECT
+DOMAIN, grpc.biliapi.net, DIRECT
