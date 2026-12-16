@@ -248,6 +248,14 @@ if (url.includes("/interface/sdk/sdkad.php")) {
       obj.items = newItems;
     }
   } else if (url.includes("/2/direct_messages/user_list")) {
+    // 发现页【爆】角标的第二个来源：unread_count.hot 里是各热门频道时间戳，
+    // remind/unread_count 那边删了，这里不删 App 还会重新算出角标（2026-12-16 抓包 1262）
+    if (obj?.unread_count) {
+      delete obj.unread_count.hot;
+      delete obj.unread_count.is_show_hot_dot;
+      if (obj.unread_count.ext) delete obj.unread_count.ext.hot_Rankinglist_icon;
+      if (obj.unread_count.ext_new) delete obj.unread_count.ext_new.hot_Rankinglist_icon;
+    }
     if (obj?.user_list?.length > 0) {
       obj.user_list = obj.user_list.filter((i) => !["活动通知", "闪聊"].includes(i?.user?.name));
     }
