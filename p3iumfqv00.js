@@ -253,6 +253,10 @@ if (url.includes("/interface/sdk/sdkad.php")) {
     if (obj?.unread_count) {
       delete obj.unread_count.hot;
       delete obj.unread_count.is_show_hot_dot;
+      // 2026-12-17 抓包 1267：这里还带着 status_24unread=100 / status 未清零，
+      // remind/unread_count 那边已清零，这份副本不清 App 可能重新算出底栏红点，一并清零
+      if ("status_24unread" in obj.unread_count) obj.unread_count.status_24unread = 0;
+      if ("status" in obj.unread_count) obj.unread_count.status = 0;
       if (obj.unread_count.ext) delete obj.unread_count.ext.hot_Rankinglist_icon;
       if (obj.unread_count.ext_new) delete obj.unread_count.ext_new.hot_Rankinglist_icon;
     }
