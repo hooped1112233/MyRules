@@ -267,7 +267,8 @@ response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/tiny_stream_
 # 2026-12-20 抓包 1278：视频评论半屏顶部的“大家都在搜：XXX”走 video/comment_half_screen，
 # 词在 .pageTitle.data.hot_search_words（type=video_detail_hotwords），前缀是客户端拼的。
 # 整组删 pageTitle，避免只删词后留空行；其他 type 只删 hot_search_words。
-response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/comment_half_screen(\?|$)/ then response.json.jq(`if (.pageTitle.type? // "") == "video_detail_hotwords" then del(.pageTitle) else del(.pageTitle.data.hot_search_words) end`)
+# 同接口顺手清赞赏（reward_*）、语音朗读（voice）、AI 视频总结（video_summary/video_multimodal_summary），status 与 extend 两处都有。
+response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/video\/comment_half_screen(\?|$)/ then response.json.jq(`(if (.pageTitle.type? // "") == "video_detail_hotwords" then del(.pageTitle) else del(.pageTitle.data.hot_search_words) end) | (if (.detailInfo|type)=="object" then .detailInfo |= ((if (.status|type)=="object" then .status |= (del(.reward_exhibition_type, .reward_scheme, .reward_info, .voice) | (if (.extend_info|type)=="object" then .extend_info |= del(.video_summary, .video_multimodal_summary, .ai_vote_info, .ai_vote) else . end)) else . end) | (if (.extend|type)=="object" then .extend |= del(.reward_exhibition_type, .reward_scheme, .reward_info, .voice) else . end)) else . end)`)
 
 
 # === 关注页（/2/flowlist）：只留“关注的人/经常访问”，去掉“推荐/超话”；名字去掉 VIP 橙色和皇冠 ===
