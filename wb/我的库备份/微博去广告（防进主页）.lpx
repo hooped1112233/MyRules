@@ -252,10 +252,10 @@ response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container
 # flow_video_list 是全屏竖视频实际走的接口（1096 抓包确认）：返回 items（10 个视频），当前播的那个不在列表里，列表里全是“下一个”。
 # 2026-12-16 抓包 1252：从收藏进视频改走 video/flow_video_unified，同样返回 items 10 个“下一个”，已一并清空；该包里只有这个接口带下一个列表。点赞入口未抓包，规则按接口匹配不分入口，若点赞走同一接口即一并管住，真机待确认。
 # tiny_stream_video_list 和 video_mixtimeline 是 fmz200 的 nextVideoHandler 覆盖的接口（statuses/tab_list），一并处理。
-# 2026-12-20：曾试清空 video/full_screen_stream 防上滑切下一个，真机反馈微博加载特别卡（关插件即好），已撤回，不要再加；上滑偶尔切下一个暂无接口解法。
+# 2026-12-20：清空 video/full_screen_stream 防上滑切下一个；真机反馈加载变卡，用户确认保留此条。
 # 注意：不要动 moreInfo.noMore。1109 抓包确认帖子自己的多条视频不在 flow_video_list 里（在 tiny_stream_mid_detail 的 mix_media_ids 里），
 # 播放器是靠帖子数据在帖子内连续播的；但 noMore=true 会被播放器当成“整个视频流到头了”，连帖子内的下一条也不播了。所以只清空 items，不碰 noMore。
-response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(video\/(tiny_stream_video_list|flow_video_list|flow_video_unified)|statuses\/video_mixtimeline)(\?|$)/ then response.json.jq(`(if (.statuses|type)=="array" then .statuses = [] else . end) | (if (.tab_list|type)=="array" then .tab_list = [] else . end) | (if (.items|type)=="array" then .items = [] else . end)`)
+response if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(video\/(tiny_stream_video_list|flow_video_list|flow_video_unified|full_screen_stream)|statuses\/video_mixtimeline)(\?|$)/ then response.json.jq(`(if (.statuses|type)=="array" then .statuses = [] else . end) | (if (.tab_list|type)=="array" then .tab_list = [] else . end) | (if (.items|type)=="array" then .items = [] else . end)`)
 
 
 # === 视频详情页（tiny_stream_mid_detail）：去掉“大家都在搜”和相关热搜词、发评论那一行 ===
