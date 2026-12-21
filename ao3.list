@@ -1,0 +1,14 @@
+#!name=AO3家宽规则
+#!desc=AO3全部官方域名走同一出口，添加时策略选家宽节点（日本钉死或美国家宽），不用再逐条切换本地规则
+#!author=tyMuse
+#!date=2026-12-21
+# AO3 官方域名（archiveofourown.org/.com/.net/.gay、ao3.org、archive.transformativeworks.org）
+DOMAIN-SUFFIX,archiveofourown.org
+DOMAIN-SUFFIX,archiveofourown.com
+DOMAIN-SUFFIX,archiveofourown.net
+DOMAIN-SUFFIX,archiveofourown.gay
+DOMAIN-SUFFIX,ao3.org
+DOMAIN,archive.transformativeworks.org
+DOMAIN-SUFFIX,transformativeworks.org
+# Cloudflare 验证页，与 AO3 同出口避免验证不一致（会影响其他站点的 CF 验证页，介意可删此行）
+DOMAIN-SUFFIX,challenges.cloudflare.com
