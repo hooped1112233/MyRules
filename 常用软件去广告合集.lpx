@@ -1133,7 +1133,7 @@ request if ${url} ~= /^https?:\/\/yunbusiness\.ccb\.com\/clp_service\/txCtrl\?tx
 response if ${jhsh_update_enable} == true && ${url} ~= /^https:\/\/xc\.ccblife\.ccb\.com(:443)?\/p1ccbl\/service\/common-service\/txCtrl\?txcode=A3341SB16(&|$)/i then response.json.jq("if (.data | type) == \"object\" and (.data | has(\"VERSION_NEW\")) then .data.VERSION_NEW = \"1.0.0\" | .data.VERSION_NM = \"1.0.0\" | .data.COMPILE_TIME = \"2000010100\" | .data.POPUP_TITLE = \"\" | .data.POPUP_TEXT = \"\" else . end")
 # 我的页面悬浮广告
 response if ${url} ~= /^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?/i then response.body.replace(/"TAG_AD_INFO"/, "\"fmz200\"")
-response if ${url} ~= /^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB05/i then response.body.mock_file("json", "https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/ccbLife/A3341AB05.jsonon", 200)
+response if ${url} ~= /^https?:\/\/yunbusiness\.ccb\.com\/basic_service\/txCtrl\?txcode=A3341AB05/i then response.body.mock_file("json", "https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/ccbLife/A3341AB05.json", 200)
 
 # 内置饿了么
 request if ${url} ~= /^https?:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.alsc\.eleme\.\w+\.trigger\.respond/i then reject_dict(200)
