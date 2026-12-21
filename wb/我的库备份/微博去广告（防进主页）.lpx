@@ -6,7 +6,7 @@
 #!system=iOS,iPadOS
 #!loon_version=3.5.1(978)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weibo.png
+#!icon=https://myrules-scripts.pages.dev/common-scripts/luestr/IconResource/main/App_icon/120px/Weibo.png
 #!date=2026-12-20
 
 # [Rule] 常开说明：广告域名 REJECT 和 uve DIRECT 在 [Rule] 里无法用开关控制，关掉所有开关后这些域名仍会被拦截；想彻底关掉某条 Rule 只能在文件里注释掉那行。

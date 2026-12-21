@@ -6,7 +6,7 @@
 #!system=iOS,iPadOS
 #!loon_version=3.5.1(978)
 #!homepage=https://hub.kelee.one
-#!icon=https://raw.githubusercontent.com/luestr/IconResource/main/App_icon/120px/Weibo.png
+#!icon=https://myrules-scripts.pages.dev/common-scripts/luestr/IconResource/main/App_icon/120px/Weibo.png
 #!date=2026-12-08
 
 # [Rule] 常开说明：广告域名 REJECT 和 uve DIRECT 在 [Rule] 里无法用开关控制，关掉所有开关后这些域名仍会被拦截；想彻底关掉某条 Rule 只能在文件里注释掉那行。
@@ -297,86 +297,86 @@ request if ${url} ~= /^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/wbox\/\w+\/(?:hom
 # 注意：Loon 每个请求只选第一个匹配的 Response Script；且匹配到 Response Rewrite 的接口，Script 会被 Rewrite 禁用——这和原来一样，Rewrite 里已注明取代脚本的接口。
 # ===== 第一份原有 Script =====
 # Loon 每个请求只选第一个匹配的 Script，所以这条放在你的 weibo_ads.js 之前：去AI智搜 开着时它先跑（它也做详情页去广告），关掉后自动回到你的 weibo_ads.js。
-http-response ^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除首页推广
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:checkin\/show|client\/publisher_list|push\/active) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除首页推广
 
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除信息流广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:cardlist|page) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除信息流广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除个人微博详情页广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/(?:container\/asyn|flowlist|flowpage) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除个人微博详情页广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除关注、取消关注弹窗
+http-response ^https:\/\/api\.weibo\.cn\/2\/friendships\/(?:create|destroy) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除关注、取消关注弹窗
 
 # 个人主页广告（已注释：由第二份 weibo_main.js 处理，避免按钮样式异常）
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除超话搜索页广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/shproxy\/chaohua\/discovery\/searchactive\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除超话搜索页广告
 
 # 评论区（第一份原有，保留互补）
-http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除评论区广告, enabled={sw_profile_comment}
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:comments_expand_child|container_detail_comment) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除评论区广告, enabled={sw_profile_comment}
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail\?|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除信息流广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:container_detail\?|container_timeline(?:_hot|_topic|_topicpage|_unread)?|repost_timeline|unread_hot_timeline) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除信息流广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除微博详情页广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/statuses\/(?:extend|show)\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除微博详情页广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除视频流广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/video\/(?:full_screen_stream|tiny_stream_mid_detail|tiny_stream_video_list)\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除视频流广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除超话顶部标签
+http-response ^https:\/\/api\.weibo\.cn\/2\/!\/huati\/discovery_home_bottom_channels\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除超话顶部标签
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除消息页列表广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/direct_messages\/user_list\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除消息页列表广告
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除消息页提醒
+http-response ^https:\/\/api\.weibo\.cn\/2\/messageflow\/notice\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除消息页提醒
 
 
-http-response ^https:\/\/api\.weibo\.cn\/2\/searchall\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除发现页搜索结果广告
+http-response ^https:\/\/api\.weibo\.cn\/2\/searchall\? script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除发现页搜索结果广告
 
-http-response ^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 preload
+http-response ^https:\/\/bootpreload\.uve\.weibo\.com\/v[12]\/ad\/preload script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 preload
 
-http-response ^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 sdkad
+http-response ^https:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 sdkad
 
-http-response ^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 wbapplua
+http-response ^https:\/\/wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua) script-path=https://myrules-scripts.pages.dev/p3iumfqv00.js, requires-body=true, argument="${block_user_ids}", tag=移除开屏广告 wbapplua
 
 # ===== 第二份补充 Script =====
 # 微博移除发现页广告
 
 # 微博热搜页面广告
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(page|flowpage)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博热搜页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/(page|flowpage)\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博热搜页面广告
 
 # 微博话题页面广告
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/searchall\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博话题页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/searchall\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博话题页面广告
 
 # 微博超话页面广告
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topicpage\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博超话页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topicpage\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博超话页面广告
 
 # 微博超话tab页净化
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topic\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博超话tab页净化
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_timeline_topic\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博超话tab页净化
 
 # 微博详情页面广告
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/extend\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博详情页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/extend\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博详情页面广告
 
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博详情页面广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博详情页面广告
 
 # 微博评论区广告（第二份）
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/comments\/mix_comments\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博评论区广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/comments\/mix_comments\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博评论区广告
 
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/(container_detail_comment|container_detail_mix)\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博评论区广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/(container_detail_comment|container_detail_mix)\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博评论区广告
 
 # 微博转发区广告（第二份）
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail_forward\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/sytylwisvx.js, requires-body=true, timeout=10, tag=微博转发区广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/container_detail_forward\? script-path=https://myrules-scripts.pages.dev/sytylwisvx.js, requires-body=true, timeout=10, tag=微博转发区广告
 
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/repost_timeline\? script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/wupvwnchel.js, requires-body=true, timeout=10, tag=微博转发区广告
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/statuses\/repost_timeline\? script-path=https://myrules-scripts.pages.dev/wupvwnchel.js, requires-body=true, timeout=10, tag=微博转发区广告
 
 # 微博去广告以及去除各部分推广模块（第二份，含个人主页处理）
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(container_timeline|container_timeline_hot|unread_hot_timeline|extend|video_mixtimeline)|profile/me|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|(\!/)?live/media_homelist|container/get_item) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/wupvwnchel.js, requires-body=true, timeout=10, tag=微博去广告以及去除各部分推广模块
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)/2/(cardlist|searchall|page|messageflow|statuses/(unread_)?friends(/|_)timeline|groups/timeline|statuses/(container_timeline|container_timeline_hot|unread_hot_timeline|extend|video_mixtimeline)|profile/me|video/(community_tab|remind_info|tiny_stream_video_list)|checkin/show|(\!/)?live/media_homelist|container/get_item) script-path=https://myrules-scripts.pages.dev/wupvwnchel.js, requires-body=true, timeout=10, tag=微博去广告以及去除各部分推广模块
 
-http-response ^https?:\/\/(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua) script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/dgoi7x7l8f.js, requires-body=true, timeout=10, tag=微博去广告以及去除各部分推广模块
+http-response ^https?:\/\/(sdk|wb)app\.uve\.weibo\.com(/interface/sdk/sdkad.php|/wbapplua/wbpullad.lua) script-path=https://myrules-scripts.pages.dev/dgoi7x7l8f.js, requires-body=true, timeout=10, tag=微博去广告以及去除各部分推广模块
 
 # 自定义tab皮肤
-http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/client\/light_skin script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/k0calh4f6j.js, requires-body=true, timeout=10, tag=自定义tab皮肤
+http-response ^https?:\/\/m?api\.weibo\.c(n|om)\/2\/!\/client\/light_skin script-path=https://myrules-scripts.pages.dev/k0calh4f6j.js, requires-body=true, timeout=10, tag=自定义tab皮肤
 
 # 非会员设置tab皮肤
-http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/littleskin\/preview script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/k0calh4f6j.js, requires-body=true, timeout=10, tag=非会员设置tab皮肤
+http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/littleskin\/preview script-path=https://myrules-scripts.pages.dev/k0calh4f6j.js, requires-body=true, timeout=10, tag=非会员设置tab皮肤
 
 # 解锁微博会员APP图标
-http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/aj\/appicon\/list script-path=https://raw.githubusercontent.com/hooped1112233/MyRules/main/4c1vxcbm03.js, requires-body=true, timeout=10, tag=解锁微博会员APP图标
+http-response ^https?:\/\/new\.vip\.weibo\.c(n|om)\/aj\/appicon\/list script-path=https://myrules-scripts.pages.dev/4c1vxcbm03.js, requires-body=true, timeout=10, tag=解锁微博会员APP图标
 
 
 [MitM]

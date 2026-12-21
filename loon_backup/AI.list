@@ -2,7 +2,7 @@
 #!desc=仅收录国内直连不可用、需走代理节点的 AI 服务
 #!author=lodepuly, fmz200
 #!homepage=https://github.com/fmz200/wool_scripts
-#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/author/NaiSi_01.png
+#!icon=https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/icons/author/NaiSi_01.png
 #!raw-url=https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/AI.list
 #!tg-channel=https://t.me/inaisi
 #!date=2026-11-28 02:10:00
