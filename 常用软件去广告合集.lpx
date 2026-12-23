@@ -1,6 +1,6 @@
 
 #!name=常用软件去广告合集
-#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告
+#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失
 #!author=奶思[https://github.com/fmz200]
 #!icon=https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/icons/apps/AdblockPlus.png
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -10,7 +10,7 @@
 #!system=iOS, iPadOS
 #!system_version = 
 #!loon_version = 3.5.1 (978)
-#!date=2026-12-21
+#!date=2026-12-23
 #!remark=下方的所有规则都标注了对应的hostname，可能存在错误或者遗漏，欢迎反馈。对于无法/可选MITM的hostname都特别做了“如开启可自行添加主机名”提示，如果提示后面没有标注主机名则包含所有主机名，否则只包含提示语后面的主机名。
 #############################################
 # "reject"        策略返回 HTTP 状态码 404,不附带任何额外内容
@@ -1145,6 +1145,8 @@ response if ${url} ~= /^https?:\/\/waimai-guide\.ele\.me\/\w+\/mtop\.venus\.shop
 # hostname = api.m.jd.com, dns.jd.com
 # 禁京东直播小窗
 request if ${url} ~= /^https?:\/\/api\.m\.jd\.com\/client\.action\?functionId=getWidgetV1052/i then reject(404)
+# 京东开屏广告（请求层拦截，不再下发）
+request if ${jkds_enable} == true && ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=start(?:&|$)/i then reject_dict(200)
 
 # > 买单吧
 # hostname = creditcardapp.bankcomm.cn, creditcardapp.bankcomm.com, creditcard.bankcomm.cn, creditcard.bankcomm.com
@@ -1533,7 +1535,7 @@ response if ${url} ~= /^https?:\/\/g\.alicdn\.com\/.*o2o-ad/i then script("https
 
 # > 京东
 # hostname = api.m.jd.com, dns.jd.com
-response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|start|welcomeHome)/i then script("https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js") with enable=${jkds_enable}, tag="京东", timeout=60, requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|welcomeHome)/i then script("https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js") with enable=${jkds_enable}, tag="京东", timeout=60, requires_body=true
 
 # > 夸克
 # hostname = open-cms-api.uc.cn, open-cms-api.quark.cn
