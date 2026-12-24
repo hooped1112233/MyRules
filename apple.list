@@ -1,0 +1,51 @@
+#!name=Apple直连规则（筛选版）
+#!desc=由原Apple域名1559条筛选：只留商店下载/iCloud/账号/系统服务/地图/媒体/CDN，删Beats与历史营销域名；添加时策略选DIRECT
+#!author=tyMuse
+#!date=2026-12-24
+# 商店下载/账号
+DOMAIN-SUFFIX,apple.com
+DOMAIN-SUFFIX,apple.com.cn
+DOMAIN-SUFFIX,apple.cn
+DOMAIN-SUFFIX,itunes.com
+DOMAIN-SUFFIX,appsto.re
+DOMAIN-SUFFIX,macappsto.re
+DOMAIN-SUFFIX,appleid.com
+DOMAIN-SUFFIX,mzstatic.com
+DOMAIN-SUFFIX,aaplimg.com
+DOMAIN-SUFFIX,cdn-apple.com
+# iCloud
+DOMAIN-SUFFIX,icloud.com
+DOMAIN-SUFFIX,icloud.com.cn
+DOMAIN-SUFFIX,icloud-content.com
+DOMAIN-SUFFIX,icloud-content.com.cn
+DOMAIN-SUFFIX,icloudsetup.com
+DOMAIN-SUFFIX,apple-cloudkit.com
+DOMAIN-SUFFIX,me.com
+DOMAIN-SUFFIX,mac.com
+# 系统/DNS/地图
+DOMAIN-SUFFIX,apple-dns.net
+DOMAIN-SUFFIX,apple-dns.com
+DOMAIN-SUFFIX,apple-dns.cn
+DOMAIN-SUFFIX,apple-dns.com.cn
+DOMAIN-SUFFIX,apple-mapkit.com
+DOMAIN-SUFFIX,cdn-apple-mapkit.com
+DOMAIN-SUFFIX,apple-maps.cn
+DOMAIN-SUFFIX,apple.news
+DOMAIN-SUFFIX,apple.net
+DOMAIN-SUFFIX,siri.com
+# 媒体
+DOMAIN-SUFFIX,applemusic.com
+DOMAIN-SUFFIX,shazam.com
+# CDN
+DOMAIN-SUFFIX,akadns.net
+DOMAIN-SUFFIX,edgekey.net
+DOMAIN-SUFFIX,appldnld.apple.com.edgesuite.net
+DOMAIN-SUFFIX,ls.apple.com.edgesuite.net
+DOMAIN-SUFFIX,itunes.com.edgekey.net
+DOMAIN-SUFFIX,store.apple.com.edgekey.net
+DOMAIN-SUFFIX,www.apple.com.edgekey.net
+DOMAIN,apple-events.akamaized.net
+DOMAIN,edge.apple
+DOMAIN,icons.axm-usercontent-apple.com
+DOMAIN,lookup-api.apple.com.edgekey.net
+DOMAIN,p-events-delivery.akamaized.net
