@@ -1,6 +1,6 @@
 
 #!name=常用软件去广告合集
-#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失；2026-12-24 删 DOMAIN-KEYWORD 短词 4 条（umeng/adform/dtscout/mathtag）
+#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失；2026-12-24 删 DOMAIN-KEYWORD 短词 4 条（umeng/adform/dtscout/mathtag）；2026-12-25 并入 Spotify 首页/搜索/滚动广告净化（Amlabort spot_new 选段，不含会员解锁，免费版音频广告不能保证跳过）
 #!author=奶思[https://github.com/fmz200]
 #!icon=https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/icons/apps/AdblockPlus.png
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -10,7 +10,7 @@
 #!system=iOS, iPadOS
 #!system_version = 
 #!loon_version = 3.5.1 (978)
-#!date=2026-12-24
+#!date=2026-12-25
 #!remark=下方的所有规则都标注了对应的hostname，可能存在错误或者遗漏，欢迎反馈。对于无法/可选MITM的hostname都特别做了“如开启可自行添加主机名”提示，如果提示后面没有标注主机名则包含所有主机名，否则只包含提示语后面的主机名。
 #############################################
 # "reject"        策略返回 HTTP 状态码 404,不附带任何额外内容
@@ -64,6 +64,7 @@ lmjpxmvi_enable = switch,true,false,tag=解除微信链接限制-脚本开关
 xhs_enable = switch,true,false,tag=小红书-脚本开关
 vhuhgsjn_enable = switch,true,false,tag=掌上公交-脚本开关
 vihu_enable = switch,true,false,tag=知乎-脚本开关
+spotify_enable = switch,true,tag=Spotify-去广告开关,desc=管首页/搜索/滚动广告脚本与 pendragon/探索入口拦截；aet 域名与 QUIC 拦截常开
 
 
 [Rule]
@@ -927,6 +928,11 @@ DOMAIN, zgsdk.zhugeio.com, REJECT
 DOMAIN-SUFFIX, zedo.com, REJECT
 
 
+
+# Spotify（2026-12-25 并入，域名拦截常开）
+DOMAIN, aet.spotify.com, REJECT
+AND,((DOMAIN-SUFFIX, spotify.com), (PROTOCOL, QUIC)), REJECT
+
 [Rewrite]
 # ===== RuCu6 合并（2026-12-16，重复以 RuCu6 为准）=====
 # 爱思助手 //list-app-m.i4.cn
@@ -1450,6 +1456,11 @@ request if ${url} ~= /^https?:\/\/api\.(pinduoduo|yangkeduo)\.com\/api\/cappucci
 request if ${url} ~= /^https?:\/\/api\.pinduoduo\.com\/api\/aquarius\/hungary\/global\/homepage\?/i then reject_dict(200)
 response if ${url} ~= /^https?:\/\/mobile\.yangkeduo\.com\/proxy\/api\/api\/express\/post\/waybill\/red_packet\/goods_list$/i then response.body.replace(/"list":\[.+\]/, "\"list\":[]")
 
+
+# Spotify（2026-12-25 并入 Amlabort spot_new 选段）
+request if ${spotify_enable} == true && ${url} ~= /^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/pendragon/i then reject_dict(200)
+request if ${spotify_enable} == true && ${url} ~= /^https:\/\/(spclient\.wg|.*-spclient)\.spotify\.com(:443)?\/watch-feed-entrypoints\/v.\/discovery-from-seed/i then reject_dict(200)
+
 [Script]
 # ===== RuCu6 合并（2026-12-16，重复以 RuCu6 为准）=====
 # 12306 //ad.12306.cn, mobile.12306.cn
@@ -1673,8 +1684,13 @@ response if ${url} ~= /^https:\/\/appcloud2\.zhihu\.com\/v3\/config/i then scrip
 response if ${url} ~= /^https:\/\/m-cloud\.zhihu\.com\/api\/cloud\/config\/all\?/i then script("https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/zhihu/zhihu.js") with enable=${vihu_enable}, tag="知乎拦截服务器推送配置", requires_body=true
 
 # > 麦当劳（2026-12-17 并入，杏九 McDonalds 去开屏）
-# hostname = api.mcd.cn, api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com
+# hostname = api.mcd.cn, api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, spclient.wg.spotify.com, *spclient.spotify.com
 http-response ^https:\/\/api\.mcd\.cn\/bff\/portal\/home\/splash script-path=https://myrules-scripts.pages.dev/common-scripts/jsdelivr/xingjiu29/McDonalds@a10fe37f952e45e2bb33ffd1f2edbdcfd1d8a038/McDonalds.js, requires-body=true, binary-body-mode=false, timeout=10, tag=麦当劳开屏
 
+# Spotify（2026-12-25 并入，脚本镜像自 Amlabort/MY_clash）
+response if ${spotify_enable} == true && ${url} ~= /^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/casita\/v.\/home\/default/i then script("https://myrules-scripts.pages.dev/common-scripts/Amlabort/MY_clash/main/files/lpx/js/spot-NoHomeAd.js") with tag="Spotify首页广告", timeout=10, requires_body=true, binary_body_mode=true
+response if ${spotify_enable} == true && ${url} ~= /^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/browsita\/v.\/browse/i then script("https://myrules-scripts.pages.dev/common-scripts/Amlabort/MY_clash/main/files/lpx/js/spot-NoSearchAd.js") with tag="Spotify搜索广告", timeout=10, requires_body=true, binary_body_mode=true
+response if ${spotify_enable} == true && ${url} ~= /^https:\/\/(spclient\.wg\.spotify\.com|.*-spclient\.spotify\.com(:443)?)\/scrollsita\/v.\/scroll\/spotify/i then script("https://myrules-scripts.pages.dev/common-scripts/Amlabort/MY_clash/main/files/lpx/js/spot-NoScrollAd.js") with tag="Spotify滚动广告", timeout=10, requires_body=true, binary_body_mode=true
+
 [MITM]
-hostname = ad.12306.cn, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.alipan.com, member.alipan.com, www.baidu.com, fcvbjbcebos.baidu.com, cover.baidu.com, baichuan.baidu.com, api*.tuisong.baidu.com, afd.baidu.com, mobads.baidu.com, issuecdn.baidupcs.com, update.pan.baidu.com, sa*.tuisong.baidu.com, m.baidu.com, sofire.baidu.com, r6.mo.baidu.com, res.mi.baidu.com, mime.baidu.com, mbd.baidu.com, dss0.bdstatic.com, tb1.bdstatic.com, tb2.bdstatic.com, ss0.bdstatic.com, gss0.bdstatic.com, newclient.map.baidu.com, pan.baidu.com, ndstatic.cdn.bcebos.com, staticsns.cdn.bcebos.com, fc-video.cdn.bcebos.com, rp.hpplay.cn, tiebac.baidu.com, appwk.baidu.com, wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn, res.xiaojukeji.com, common.diditaxi.com.cn, hd.xiaojukeji.com, freight.xiaojukeji.com, daijia.kuaidadi.com, ct.xiaojukeji.com, conf.diditaxi.com.cn, 103.37.155.60, *.dianping.com, img.meituan.net, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, s3plus.meituan.net, p*.meituan.net, ddplus.meituan.net, gw.alicdn.com, img.alicdn.com, app.ceair.com, ump.sz.creditcard.ecitic.com, m.creditcard.ecitic.com, l*.51fanli.net, *.pstatp.com, m*.amap.com, optimus-ads.amap.com, amap-aos-info-nogw.amap.com, mi.gdt.qq.com, open.e.kuaishou.com, home.umetrip.com, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com, acs-m.freshippo.com, yunbusiness.ccb.com, xc.ccblife.ccb.com, g.alicdn.com, waimai-guide.ele.me, api.m.jd.com, dns.jd.com, mobile-pic.cache.iciba.com, api-access.pangolin-sdk-toutiao.com, open-cms-api.uc.cn, open-cms-api.quark.cn, creditcardapp.bankcomm.cn, creditcardapp.bankcomm.com, creditcard.bankcomm.cn, creditcard.bankcomm.com, mea.meitudata.com, adui.tg.meitu.com, flowplus.meituan.net, x.seeyouyima.com, axxd.xmseeyouyima.com, config-service.seeyouyima.com, j1.pupuapi.com, us.l.qq.com, y.gtimg.cn, music.y.qq.com, capi.lkcoffee.com, ecapi.lkcoffee.com, m.lkcoffee.com, img0*.luckincoffeecdn.com, homepage-api.smzdm.com, haojia-api.smzdm.com, app-api.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, qianbao.smzdm.com, s-api.smzdm.com, haojia.m.smzdm.com, dsp.toutiao.com, interface.music.163.com, interface3.music.163.com, ipv4.music.163.com, interface9.music.163.com, *.music.126.net, img1.126.net, www.icourse163.org, nex.163.com, g1.163.com, client.mail.163.com, c.m.163.com, interface*.music.163.com, ios.wps.cn, misc-api-prd-mx.wandafilm.com, mp.weixin.qq.com, weixin110.qq.com, security.wechat.com, cds.wifi188.com, m.ctrip.com, ma-adx.ctrip.com, client-api-v2.oray.com, acs.m.goofish.com, g-acs.m.goofish.com, edith.xiaohongshu.com, www.xiaohongshu.com, ci.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, edith.rnote.com, www.rnote.com, ci.rnote.com, so.rnote.com, rec.rnote.com, amemv.com, musical.com, snssdk.com, tiktokv.com, app.10099.com.cn, webappcfg.paas.cmbchina.com, mbmodule-openapi.paas.cmbchina.com, client.app.coc.10086.cn, app.10086.cn, mcmm.caiyun.feixin.10086.cn, mrp.mcloud.139.com, ad.mcloud.139.com, middle.yun.139.com, quanguo.mygolbs.com, wx.mygolbs.com, api.zhihu.com, www.zhihu.com, appcloud2.zhihu.com, m-cloud.zhihu.com, zhuanlan.zhihu.com, link.zhihu.com, ih2.ireader.com, book.img.ireader.com, pingtas.qq.com, c.pc.qq.com, cgi.connect.qq.com, jz.wacaijizhang.com, *api.alipan.com, clientaccess.10086.cn, home.mi.com, image.mybank.icbc.com.cn, jzts.cmpassport.com, list-app-m.i4.cn, mme.api.moji.com, mobile.12306.cn, mobilepaas.abchina.com.cn, p0.pipi.cn, sns.api.moji.com, api.mcd.cn, api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com
+hostname = ad.12306.cn, acs.m.taobao.com, heic.alicdn.com, guide-acs.m.taobao.com, poplayer.template.alibaba.com, api.alipan.com, member.alipan.com, www.baidu.com, fcvbjbcebos.baidu.com, cover.baidu.com, baichuan.baidu.com, api*.tuisong.baidu.com, afd.baidu.com, mobads.baidu.com, issuecdn.baidupcs.com, update.pan.baidu.com, sa*.tuisong.baidu.com, m.baidu.com, sofire.baidu.com, r6.mo.baidu.com, res.mi.baidu.com, mime.baidu.com, mbd.baidu.com, dss0.bdstatic.com, tb1.bdstatic.com, tb2.bdstatic.com, ss0.bdstatic.com, gss0.bdstatic.com, newclient.map.baidu.com, pan.baidu.com, ndstatic.cdn.bcebos.com, staticsns.cdn.bcebos.com, fc-video.cdn.bcebos.com, rp.hpplay.cn, tiebac.baidu.com, appwk.baidu.com, wrapper.cyapi.cn, api.caiyunapp.com, starplucker.cyapi.cn, res.xiaojukeji.com, common.diditaxi.com.cn, hd.xiaojukeji.com, freight.xiaojukeji.com, daijia.kuaidadi.com, ct.xiaojukeji.com, conf.diditaxi.com.cn, 103.37.155.60, *.dianping.com, img.meituan.net, p.meituan.com, rms.meituan.com, www.dpfile.com, awp-assets.meituan.net, s3plus.meituan.net, p*.meituan.net, ddplus.meituan.net, gw.alicdn.com, img.alicdn.com, app.ceair.com, ump.sz.creditcard.ecitic.com, m.creditcard.ecitic.com, l*.51fanli.net, *.pstatp.com, m*.amap.com, optimus-ads.amap.com, amap-aos-info-nogw.amap.com, mi.gdt.qq.com, open.e.kuaishou.com, home.umetrip.com, discardrp.umetrip.com, startup.umetrip.com, oss.umetrip.com, acs-m.freshippo.com, yunbusiness.ccb.com, xc.ccblife.ccb.com, g.alicdn.com, waimai-guide.ele.me, api.m.jd.com, dns.jd.com, mobile-pic.cache.iciba.com, api-access.pangolin-sdk-toutiao.com, open-cms-api.uc.cn, open-cms-api.quark.cn, creditcardapp.bankcomm.cn, creditcardapp.bankcomm.com, creditcard.bankcomm.cn, creditcard.bankcomm.com, mea.meitudata.com, adui.tg.meitu.com, flowplus.meituan.net, x.seeyouyima.com, axxd.xmseeyouyima.com, config-service.seeyouyima.com, j1.pupuapi.com, us.l.qq.com, y.gtimg.cn, music.y.qq.com, capi.lkcoffee.com, ecapi.lkcoffee.com, m.lkcoffee.com, img0*.luckincoffeecdn.com, homepage-api.smzdm.com, haojia-api.smzdm.com, app-api.smzdm.com, user-api.smzdm.com, article-api.smzdm.com, qianbao.smzdm.com, s-api.smzdm.com, haojia.m.smzdm.com, dsp.toutiao.com, interface.music.163.com, interface3.music.163.com, ipv4.music.163.com, interface9.music.163.com, *.music.126.net, img1.126.net, www.icourse163.org, nex.163.com, g1.163.com, client.mail.163.com, c.m.163.com, interface*.music.163.com, ios.wps.cn, misc-api-prd-mx.wandafilm.com, mp.weixin.qq.com, weixin110.qq.com, security.wechat.com, cds.wifi188.com, m.ctrip.com, ma-adx.ctrip.com, client-api-v2.oray.com, acs.m.goofish.com, g-acs.m.goofish.com, edith.xiaohongshu.com, www.xiaohongshu.com, ci.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com, edith.rnote.com, www.rnote.com, ci.rnote.com, so.rnote.com, rec.rnote.com, amemv.com, musical.com, snssdk.com, tiktokv.com, app.10099.com.cn, webappcfg.paas.cmbchina.com, mbmodule-openapi.paas.cmbchina.com, client.app.coc.10086.cn, app.10086.cn, mcmm.caiyun.feixin.10086.cn, mrp.mcloud.139.com, ad.mcloud.139.com, middle.yun.139.com, quanguo.mygolbs.com, wx.mygolbs.com, api.zhihu.com, www.zhihu.com, appcloud2.zhihu.com, m-cloud.zhihu.com, zhuanlan.zhihu.com, link.zhihu.com, ih2.ireader.com, book.img.ireader.com, pingtas.qq.com, c.pc.qq.com, cgi.connect.qq.com, jz.wacaijizhang.com, *api.alipan.com, clientaccess.10086.cn, home.mi.com, image.mybank.icbc.com.cn, jzts.cmpassport.com, list-app-m.i4.cn, mme.api.moji.com, mobile.12306.cn, mobilepaas.abchina.com.cn, p0.pipi.cn, sns.api.moji.com, api.mcd.cn, api.pinduoduo.com, api.yangkeduo.com, mobile.yangkeduo.com, spclient.wg.spotify.com, *spclient.spotify.com
