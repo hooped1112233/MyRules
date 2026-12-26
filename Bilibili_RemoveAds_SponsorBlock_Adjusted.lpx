@@ -1,5 +1,5 @@
 #!name=哔哩哔哩去广告
-#!desc=原可莉制作。空降助手已换成复活版且查询改直连，去视频下方搜索词条行、评论区投票，以及搜索页和关注页的热评预览。
+#!desc=原可莉制作。空降助手已换成复活版，去视频下方搜索词条行、评论区投票，以及搜索页和关注页的热评预览。
 #!openUrl=https://apps.apple.com/app/id736536022
 #!author=kokoryh[https://github.com/kokoryh]
 #!tag=去广告
@@ -20,8 +20,8 @@ sponsorBlock=switch, true, false, tag=空降助手, desc=用于跳过视频中�
 logLevel=select, "off", "error", "warn", "info", "debug", tag=日志等级, desc=脚本的日志输出等级
 
 [Rule]
-DOMAIN, bsbsb.top, DIRECT
-DOMAIN, bsb.prts.cc, DIRECT
+DOMAIN, bsbsb.top, PROXY
+DOMAIN, bsb.prts.cc, PROXY
 DOMAIN, api.biliapi.com, REJECT
 DOMAIN, app.biliapi.com, REJECT
 DOMAIN, api.biliapi.net, REJECT
