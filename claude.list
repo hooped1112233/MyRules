@@ -1,0 +1,26 @@
+#!name=Claude专用
+#!desc=Claude/Anthropic 域名合集，走家宽日韩节点
+#!date=2026-12-29
+DOMAIN, anthropic.auth0.com
+DOMAIN, anthropic-com.ghost.io
+DOMAIN, servd-anthropic-website.b-cdn.net
+DOMAIN, anthropic.com.cdn.cloudflare.net
+DOMAIN-SUFFIX, anthropic.com
+DOMAIN-SUFFIX, anthropic.team
+DOMAIN-SUFFIX, claude.ai
+DOMAIN-SUFFIX, claude.app
+DOMAIN-SUFFIX, claude.com
+DOMAIN-SUFFIX, claude.dev
+DOMAIN-SUFFIX, claude.new
+DOMAIN-SUFFIX, claude.site
+DOMAIN-SUFFIX, clau.de
+DOMAIN-SUFFIX, claudeusercontent.com
+DOMAIN-SUFFIX, claudemcpclient.com
+DOMAIN-SUFFIX, claudemcpcontent.com
+DOMAIN-SUFFIX, claudepages.dev
+DOMAIN-SUFFIX, ant.dev
+DOMAIN-SUFFIX, antspace.dev
+IP-CIDR, 160.79.104.0/21, no-resolve
+IP-CIDR6, 2607:6bc0::/32, no-resolve
+DOMAIN-KEYWORD, claude
+DOMAIN-KEYWORD, anthropic
