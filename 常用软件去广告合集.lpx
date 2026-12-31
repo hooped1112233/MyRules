@@ -1,6 +1,6 @@
 
 #!name=常用软件去广告合集
-#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失；2026-12-24 删 DOMAIN-KEYWORD 短词 4 条（umeng/adform/dtscout/mathtag）；2026-12-25 并入 Spotify 首页/搜索/滚动广告净化（Amlabort spot_new 选段，不含会员解锁，免费版音频广告不能保证跳过）；2026-12-30 百度搜索域名 m.baidu.com/www.baidu.com 移出 MITM，修复 Safari 百度搜索打不开，百度广告域名拦截保留
+#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则，新增建行生活去升级弹窗开关。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/建行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写11条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失；2026-12-24 删 DOMAIN-KEYWORD 短词 4 条（umeng/adform/dtscout/mathtag）；2026-12-25 并入 Spotify 首页/搜索/滚动广告净化（Amlabort spot_new 选段，不含会员解锁，免费版音频广告不能保证跳过）；2026-12-30 百度搜索域名 m.baidu.com/www.baidu.com 移出 MITM，修复 Safari 百度搜索打不开，百度广告域名拦截保留；2026-12-31 美团加拦 wmbanner 首页横幅图，京东加首页弹窗/楼层广告脚本（queryPagePopWindow/secondFloor等）
 #!author=奶思[https://github.com/fmz200]
 #!icon=https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/icons/apps/AdblockPlus.png
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -10,7 +10,7 @@
 #!system=iOS, iPadOS
 #!system_version = 
 #!loon_version = 3.5.1 (978)
-#!date=2026-12-30
+#!date=2026-12-31
 #!remark=下方的所有规则都标注了对应的hostname，可能存在错误或者遗漏，欢迎反馈。对于无法/可选MITM的hostname都特别做了“如开启可自行添加主机名”提示，如果提示后面没有标注主机名则包含所有主机名，否则只包含提示语后面的主机名。
 #############################################
 # "reject"        策略返回 HTTP 状态码 404,不附带任何额外内容
@@ -45,7 +45,7 @@ hlzh_enable = switch,true,false,tag=航旅纵横-脚本开关
 hema_enable = switch,true,false,tag=盒马-脚本开关
 jhsh_enable = switch,true,false,tag=建行生活-脚本开关
 jhsh_update_enable = switch,true,false,tag=建行生活-去升级弹窗
-jkds_enable = switch,true,false,tag=京东-脚本开关
+jkds_enable = switch,true,false,tag=京东-脚本开关,desc=管京东开屏拦截与首页弹窗/楼层广告脚本
 kxke_enable = switch,true,false,tag=夸克-脚本开关
 glgclmmg_enable = switch,true,false,tag=快手联盟,优量汇,穿山甲「广告联盟」-脚本开关
 mddjba_enable = switch,true,false,tag=买单吧-脚本开关
@@ -1166,6 +1166,8 @@ request if ${url} ~= /^https?:\/\/adui\.tg\.meitu\.com/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/wmapi\.meituan\.com\/api\/v7\/(loadInfo|openscreen|startpicture)\?/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/(s3plus|flowplus)\.meituan\.net\/v\d\/\w+\/linglong\/\w+\.(gif|jpg|mp4)/i then reject_img(200)
 request if ${url} ~= /^https?:\/\/img\.meituan\.net\/bizad\/bizad_brandCpt_\d+\.jpg/i then reject_img(200)
+# 美团首页横幅图（xianfu 可能是正常图片，不拦）
+request if ${url} ~= /^https?:\/\/img\.meituan\.net\/.*wmbanner\//i then reject_img(200)
 request if ${url} ~= /^https?:\/\/img\.meituan\.net\/goodsawardpic\/[a-f0-9]+\.png\.webp/i then reject_img(200)
 request if ${url} ~= /^https?:\/\/s3plus\.meituan\.net\/ocean-blk-index\/index\/blk_conf_73\.json/i then reject_dict(200)
 request if ${url} ~= /^https?:\/\/s3plus\.meituan\.net\/v1\/mss_\w+\/(brandcpt-vedio|waimai-alita)\/\w+\.zip$/i then reject_dict(200)
@@ -1543,6 +1545,7 @@ response if ${url} ~= /^https?:\/\/g\.alicdn\.com\/.*o2o-ad/i then script("https
 # > 京东
 # hostname = api.m.jd.com, dns.jd.com
 response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(deliverLayer|getTabHomeInfo|myOrderInfo|orderTrackBusiness|personinfoBusiness|welcomeHome)/i then script("https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/Scripts/jingdong/jingdong.js") with enable=${jkds_enable}, tag="京东", timeout=60, requires_body=true
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action\?functionId=(queryPagePopWindow|secondFloor|bff_marketing_resource|material_getFloorContent_v1|qryH5BabelFloors)/i then script("https://myrules-scripts.pages.dev/jd_home_ads.js") with enable=${jkds_enable}, tag="京东首页广告", timeout=60, requires_body=true
 
 # > 夸克
 # hostname = open-cms-api.uc.cn, open-cms-api.quark.cn
