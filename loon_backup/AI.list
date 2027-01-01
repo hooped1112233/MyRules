@@ -94,19 +94,6 @@ DOMAIN-SUFFIX, gemma.ai
 DOMAIN-SUFFIX, ai.studio
 DOMAIN-SUFFIX, stitch.withgoogle.com
 
-# Meta AI / Muse（Meta 被墙；Muse 2026-09）
-DOMAIN, hatch.ecto1.ai
-DOMAIN, node.hatch.one
-DOMAIN, genai-hatch-realtime.facebook.com
-DOMAIN, meta-ai-realtime.facebook.com
-DOMAIN, ar-genai.graph.meta.com
-DOMAIN, imagine.meta.com
-DOMAIN-SUFFIX, meta.ai
-DOMAIN-SUFFIX, muse.ai
-DOMAIN-SUFFIX, metaaivm.com
-DOMAIN-SUFFIX, metaaiusercontent.com
-DOMAIN-SUFFIX, customer.prod.willow606.com
-
 # Perplexity AI
 DOMAIN, pplx-res.cloudinary.com
 DOMAIN, ppl-ai-file-upload.s3.amazonaws.com
