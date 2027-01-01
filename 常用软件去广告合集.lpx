@@ -1,6 +1,6 @@
 
 #!name=常用软件去广告合集
-#!desc=精简自奶思「广告拦截&净化合集」，仅保留自选的常用APP规则。某些APP要清除缓存或重新安装才会生效！；以 rejectAd.list 为基准：删 8 条非开关重复规则，删 9 行 404 失效引用，开关相关重复规则 257 条予以保留；朴朴会员中心（实惠卡横幅、会员标识）已保留不拦；淘宝优化：删除重复拦截及可能误伤阿里云商品图片的宽泛规则；2026-12-16 并入 RuCu6 MyBlockAds 选定应用规则（12306/Apple/百度系/阿里云盘/工行/农商/农行/京东/猫眼/墨迹/什么值得买/腾讯系/天猫精灵/微信/米家/中国移动系/爱思助手），重复规则以 RuCu6 为准并置于各段最前，淘宝部分未并入（与淘宝 DIRECT 防验证冲突）；RuCu6总开关只控制并入的重写10条与脚本8条，域名拦截110条不受开关控制、常开，出问题退回 2026-12-12 版；2026-12-17 并入麦当劳去开屏（杏九 McDonalds，api.mcd.cn）；2026-12-21 全部远程脚本镜像到 myrules-scripts.pages.dev，不再依赖 raw.githubusercontent.com；2026-12-21 并入拼多多去开屏/首页广告；2026-12-23 京东开屏改为请求层拦截（functionId=start），已缓存的开屏图需清京东缓存才消失；2026-12-24 删 DOMAIN-KEYWORD 短词 4 条（umeng/adform/dtscout/mathtag）；2026-12-25 并入 Spotify 首页/搜索/滚动广告净化（Amlabort spot_new 选段，不含会员解锁，免费版音频广告不能保证跳过）；2026-12-30 百度搜索域名 m.baidu.com/www.baidu.com 移出 MITM，修复 Safari 百度搜索打不开，百度广告域名拦截保留；2026-12-31 美团加拦 wmbanner 首页横幅图，京东加首页弹窗/楼层广告脚本（queryPagePopWindow/secondFloor等）；2027-01-01 删除某银行生活应用的开关/规则/重写/脚本及MITM域名
+#!desc=常用 App 去广告与净化：购物外卖（淘宝/京东/拼多多/美团/大众点评/盒马/朴朴/麦当劳/瑞幸/什么值得买/闲鱼）；出行生活（12306/高德/百度地图/滴滴/航旅纵横/掌上公交/墨迹/彩云天气/米家）；内容社交（小红书/知乎/百度贴吧/微信公众号/网易云音乐/QQ音乐/Spotify）；工具银行（阿里云盘/百度网盘/夸克/买单吧/动卡空间/招商银行/中国移动及云盘/WPS/爱思助手等）。广告联盟与追踪域名常开拦截，多数 App 可用开关单独控制；部分 App 需清缓存才生效
 #!author=奶思[https://github.com/fmz200]
 #!icon=https://myrules-scripts.pages.dev/common-scripts/fmz200/wool_scripts/main/icons/apps/AdblockPlus.png
 #!homepage=https://github.com/fmz200/wool_scripts
@@ -33,17 +33,17 @@
 
 [Argument]
 pupuicui_enable = switch,true,tag=朴朴超市-脚本开关
-rucu6_enable = switch,true,tag=RuCu6合并规则-总开关,desc=关掉只停用并入的重写10条与脚本8条；域名拦截110条不受开关控制、常开
+rucu6_enable = switch,true,tag=RuCu6合并规则-总开关,desc=管并入的重写与脚本；域名拦截常开
 12306_enable = switch,true,false,tag=12306-脚本开关
 albb_enable = switch,true,false,tag=阿里巴巴-脚本开关
 alyp_enable = switch,true,false,tag=阿里云盘-脚本开关
 bdduditu_enable = switch,true,false,tag=百度地图-脚本开关
-per_filter_video_thread = select,"0","1",tag=百度贴吧-推荐页不展示视频贴,desc=设置为1则推荐页不展示视频贴
+per_filter_video_thread = select,"0","1",tag=百度贴吧-推荐页不展示视频贴,desc=设为1隐藏推荐页视频贴
 davsdmpk_enable = switch,true,false,tag=大众点评-脚本开关
 didiiuxk_enable = switch,true,false,tag=滴滴出行-脚本开关
 hlzh_enable = switch,true,false,tag=航旅纵横-脚本开关
 hema_enable = switch,true,false,tag=盒马-脚本开关
-jkds_enable = switch,true,false,tag=京东-脚本开关,desc=管京东开屏拦截与首页弹窗/楼层广告脚本
+jkds_enable = switch,true,false,tag=京东-脚本开关,desc=管开屏与首页弹窗/楼层广告
 kxke_enable = switch,true,false,tag=夸克-脚本开关
 glgclmmg_enable = switch,true,false,tag=快手联盟,优量汇,穿山甲「广告联盟」-脚本开关
 mddjba_enable = switch,true,false,tag=买单吧-脚本开关
@@ -62,7 +62,7 @@ lmjpxmvi_enable = switch,true,false,tag=解除微信链接限制-脚本开关
 xhs_enable = switch,true,false,tag=小红书-脚本开关
 vhuhgsjn_enable = switch,true,false,tag=掌上公交-脚本开关
 vihu_enable = switch,true,false,tag=知乎-脚本开关
-spotify_enable = switch,true,tag=Spotify-去广告开关,desc=管首页/搜索/滚动广告脚本与 pendragon/探索入口拦截；aet 域名与 QUIC 拦截常开
+spotify_enable = switch,true,tag=Spotify-去广告开关,desc=管首页/搜索/滚动广告；域名拦截常开
 
 
 [Rule]
