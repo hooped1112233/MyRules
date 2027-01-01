@@ -1,11 +1,11 @@
 #!name=AI分流合集
-#!desc=仅收录国内直连不可用、需走代理节点的 AI 服务
+#!desc=仅收录国内直连不可用、需走代理节点的 AI 服务，含 Meta 系列（Muse/Facebook/Instagram/WhatsApp 等）
 #!author=lodepuly, fmz200
 #!homepage=https://github.com/fmz200/wool_scripts
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/author/NaiSi_01.png
 #!raw-url=https://github.com/fmz200/wool_scripts/raw/main/Loon/rule/AI.list
 #!tg-channel=https://t.me/inaisi
-#!date=2026-11-28 02:10:00
+#!date=2027-01-01
 #############################################
 # 收录标准：国内直连无法正常使用（GFW / 官方不支持大陆）才进本列表。
 # 已排除可直连产品：Trae、Manus、Cursor、JetBrains AI、Windsurf/Codeium/Devin、
@@ -127,3 +127,39 @@ DOMAIN-SUFFIX, hf.space
 
 # Cerebras
 DOMAIN-SUFFIX, cerebras.ai
+
+# Meta 系列（Muse / Meta AI / Facebook / Instagram / WhatsApp 等，与 AI 同走美国优先）
+# Muse / Meta AI
+DOMAIN, hatch.ecto1.ai
+DOMAIN, node.hatch.one
+DOMAIN, genai-hatch-realtime.facebook.com
+DOMAIN, meta-ai-realtime.facebook.com
+DOMAIN, ar-genai.graph.meta.com
+DOMAIN, imagine.meta.com
+DOMAIN-SUFFIX, meta.ai
+DOMAIN-SUFFIX, muse.ai
+DOMAIN-SUFFIX, metaaivm.com
+DOMAIN-SUFFIX, metaaiusercontent.com
+DOMAIN-SUFFIX, customer.prod.willow606.com
+# Facebook / Messenger
+DOMAIN-SUFFIX, facebook.com
+DOMAIN-SUFFIX, facebook.net
+DOMAIN-SUFFIX, fbcdn.net
+DOMAIN-SUFFIX, fb.com
+DOMAIN-SUFFIX, fbsbx.com
+DOMAIN-SUFFIX, fb.watch
+DOMAIN-SUFFIX, messenger.com
+DOMAIN-SUFFIX, m.me
+# Instagram / Threads
+DOMAIN-SUFFIX, instagram.com
+DOMAIN-SUFFIX, cdninstagram.com
+DOMAIN-SUFFIX, threads.net
+DOMAIN-SUFFIX, threads.com
+# WhatsApp
+DOMAIN-SUFFIX, whatsapp.com
+DOMAIN-SUFFIX, whatsapp.net
+DOMAIN-SUFFIX, wa.me
+# Meta / Quest / Workplace
+DOMAIN-SUFFIX, meta.com
+DOMAIN-SUFFIX, oculus.com
+DOMAIN-SUFFIX, workplace.com
